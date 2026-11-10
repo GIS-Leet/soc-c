@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { MAPS } from '../assets/maps-list.mjs';
 
 const at = (p) => new URL('../' + p, import.meta.url);
@@ -32,8 +32,12 @@ test('사라지는 마을: 시·군·구마다 고령 비율과 증가율이 있
   assert.ok(A.features.some((f) => f.key === '인천>미추홀구'));
 });
 
-test('사이트맵에 지도 목록과 판 14개가 모두 들어 있다', () => {
-  const sm = read('sitemap.xml');
-  assert.match(sm, /maps\.html/);
-  for (const { id } of MAPS) assert.match(sm, new RegExp(`map-${id}\.html`), id);
+test('모든 쪽에 검색 제외 표시가 있고 사이트맵은 두지 않는다', () => {
+  const pages = readdirSync(at('.')).filter((f) => f.endsWith('.html'));
+  assert.ok(pages.length > 30, String(pages.length));
+  for (const f of pages) assert.match(read(f), /<meta name="robots" content="noindex, nofollow">/, f);
+  assert.equal(existsSync(at('sitemap.xml')), false);
+  const robots = read('robots.txt');
+  assert.doesNotMatch(robots, /Sitemap:/);
+  assert.match(robots, /User-agent: \*\nAllow: \//);
 });

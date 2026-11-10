@@ -1,8 +1,19 @@
+# 이 사이트는 검색에 나오지 않게 한다. 주소를 아는 사람만 들어온다.
+# 검색 로봇은 막지 않는다. 막으면 쪽마다 넣은 noindex 표시를 읽지 못해 주소만 검색에 남는다.
 User-agent: *
-Disallow: /desk.html
-Disallow: /study.html
-Disallow: /material-viewer.html
-Disallow: /lecture.html
-Disallow: /project_guide.html
-Disallow: /qna.html
-Sitemap: https://nyuheatgis.com/sitemap.xml
+Allow: /
+
+# 글을 모아 가는 AI 로봇은 noindex 를 따르지 않는 것이 있어 여기서 막는다.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: meta-externalagent
+User-agent: Amazonbot
+Disallow: /

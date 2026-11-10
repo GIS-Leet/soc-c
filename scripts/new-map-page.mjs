@@ -26,6 +26,7 @@ const html = `<!DOCTYPE html>
       gtag('config', 'G-E1W226W5M4');
     </script>
     <meta charset="UTF-8">
+    <meta name="robots" content="noindex, nofollow">
     <script>(function(){try{var t=localStorage.getItem('geo-theme');document.documentElement.dataset.theme='dark';}catch(e){}})();</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${m.title} | Geographia</title>
