@@ -289,9 +289,9 @@ def main():
 
     out = {
         'meta': {
-            'marine': 'Marine Regions(VLIZ) — 배타적 경제 수역 v12(2023) · 영해 v4(2023) · 해양 경계선 v12(2023), CC BY 4.0, 받은 날 2026-10-20',
+            'marine': 'Marine Regions(VLIZ): 배타적 경제 수역 v12(2023), 영해 v4(2023), 해양 경계선 v12(2023), CC BY 4.0, 받은 날 2026-10-20',
             'land': 'Natural Earth 1:10m Admin 0 – Countries(퍼블릭 도메인)',
-            'places': 'Marine Regions 지명 사전 — 독도 MRGID 48935, 이어도 MRGID 33988',
+            'places': 'Marine Regions 지명 사전: 독도 MRGID 48935, 이어도 MRGID 33988',
             'built': '2026-10-20',
         },
         'proj': {'lat1': 25, 'lat2': 45, 'lat0': 30, 'lon0': 125, 'R': 6371.0},

@@ -141,7 +141,7 @@ export async function initPage(id) {
   const { byId, neighbors, COURSES } = await import('./maps-list.mjs');
   const m = byId(id);
   const head = $('#mkHead');
-  if (head && m) head.innerHTML = sheetHead({ unit: `${COURSES[m.course]} · ${m.unit}`, title: m.title, q: m.q, concept: m.concept });
+  if (head && m) head.innerHTML = sheetHead({ unit: `${COURSES[m.course]} ${m.unit}`, title: m.title, q: m.q, concept: m.concept });
   const { prev, next } = neighbors(id);
   const nav = $('#mkNav');
   if (nav) nav.innerHTML = `${prev ? `<a href="map-${prev.id}.html">← ${esc(prev.title)}</a>` : '<span></span>'}<a href="maps.html">지도 목록</a>${next ? `<a href="map-${next.id}.html">${esc(next.title)} →</a>` : '<span></span>'}`;

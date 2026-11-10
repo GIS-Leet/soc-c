@@ -3,7 +3,7 @@
 //   PNG 한 장에 세 겹: R = 토지 피복 무리(1~6) · G = 건물 비율이 처음 기준 이상이 된 해의 차례(1 = 1975 … 10 = 2020)
 //   · B = 지표면 온도 1 + (°C − tmin) × 4 (0 = 값 없음). 경계 밖은 세 값 모두 0.
 // 위성 영상: EOX Sentinel-2 cloudless 연도별(map-kit satellite) 두 해를 밀기 손잡이로 견준다.
-import { $, $$, esc, fmt, tips, params, setParams, shareButton, loadLeaflet, satellite } from './map-kit.mjs?v=affb9c7a';
+import { $, $$, esc, fmt, tips, params, setParams, shareButton, loadLeaflet, satellite } from './map-kit.mjs?v=da9cb168';
 
 const YEARS = [2016, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
 const LAYERS = [
@@ -214,14 +214,14 @@ function lstChart() {
   });
   g += `<text class="cg-unit" x="${W - r + 40}" y="${H - 8}" text-anchor="end">°C</text>`;
   return `<svg class="cg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.name)} 토지 피복별 평균 지표면 온도">${g}</svg>
-    <p class="mk-note">세로 점선은 도시 전체 칸의 가운데값(${fmt(c.lst.median, 1)}°C). ${esc(c.lst.date.replace(/-/g, '.'))} 장면, 구름 · 그림자 칸은 뺐습니다.</p>`;
+    <p class="mk-note">세로 점선은 도시 전체 칸의 가운데값(${fmt(c.lst.median, 1)}°C). ${esc(c.lst.date.replace(/-/g, '.'))} 장면, 구름과 그림자 칸은 뺐습니다.</p>`;
 }
 
 function compare() {
   const rows = J.cities.map((c) => {
     const bt = c.lst.by.built, tr = c.lst.by.tree;
     const bar = J.groups.map((g) => `<i style="flex:${c.cover[g.id]} 1 0;background:var(${COVER_COL[g.id]})"></i>`).join('');
-    const tip = `${c.name}|${J.groups.map((g) => `${g.name} ${pct(c.cover[g.id])}`).join(' · ')}`;
+    const tip = `${c.name}|${J.groups.map((g) => `${g.name} ${pct(c.cover[g.id])}`).join(', ')}`;
     return `<tr data-c="${c.id}" class="${c.id === st.c ? 'is-sel' : ''}" tabindex="0">
       <th scope="row">${esc(c.name)}</th>
       <td class="db-stack" data-tip="${esc(tip)}"><span>${bar}</span></td>
@@ -243,9 +243,9 @@ function sync({ fly = false } = {}) {
   $('#dbLegend').innerHTML = legend();
   $('#dbOpField').hidden = st.l === 'none';
   $('#dbWhy').innerHTML = why();
-  $('#dbBuiltH').textContent = `건물이 덮은 땅 — ${c.name}`;
+  $('#dbBuiltH').textContent = `${c.name}의 건물이 덮은 땅`;
   $('#dbBuilt').innerHTML = builtChart();
-  $('#dbLstH').textContent = `토지 피복별 여름 지표면 온도 — ${c.name}`;
+  $('#dbLstH').textContent = `${c.name}의 토지 피복별 여름 지표면 온도`;
   $('#dbLst').innerHTML = lstChart();
   $('#dbCompare').innerHTML = compare();
   $('#dbHere').innerHTML = '<span>지도를 가리키거나 누르면 그 칸의 값을 보여 줍니다.</span>';
@@ -269,7 +269,7 @@ export async function main(el) {
   if (YEARS.includes(Number(q.get('a')))) st.a = Number(q.get('a'));
   if (YEARS.includes(Number(q.get('b')))) st.b = Number(q.get('b'));
   el.innerHTML = `
-    <p class="db-lead">여섯 도시의 땅을 위성 자료로 나누어 봅니다. 시가지 · 나무 · 농경지의 비율, 건물이 들어선 해, 여름 낮의 지표면 온도를 위성 영상 위에 겹칩니다.</p>
+    <p class="db-lead">여섯 도시의 땅을 위성 자료로 나누어 봅니다. 시가지, 나무, 농경지의 비율, 건물이 들어선 해, 여름 낮의 지표면 온도를 위성 영상 위에 겹칩니다.</p>
     <div class="mk-stage mk-stage--left">
       <figure class="mk-map mk-map--tall db-map" id="dbMap" aria-label="위성 영상과 토지 자료 지도">
         <div class="db-years" aria-hidden="true"><span id="dbYa"></span><span id="dbYb"></span></div>
@@ -293,30 +293,30 @@ export async function main(el) {
     </div>
     <div class="db-row db-row--2">
       <section class="mk-panel mk-tiphost"><h2 id="dbBuiltH"></h2><div id="dbBuilt"></div>
-        <p class="mk-note">유럽연합 공동연구센터(JRC)가 해마다의 Landsat · Sentinel 영상으로 칸마다 건물 바닥 넓이를 추정한 값의 합입니다. 도로 · 주차장은 들어가지 않습니다.</p></section>
+        <p class="mk-note">유럽연합 공동연구센터(JRC)가 해마다의 Landsat과 Sentinel 영상으로 칸마다 건물 바닥 넓이를 추정한 값의 합입니다. 도로, 주차장은 들어가지 않습니다.</p></section>
       <section class="mk-panel mk-tiphost"><h2 id="dbLstH"></h2><div id="dbLst"></div></section>
     </div>
     <section class="mk-panel db-row mk-tiphost"><h2>여섯 도시 견주기</h2><div id="dbCompare"></div></section>
     <section class="mk-panel db-row">
       <h2>시가지와 열섬</h2>
       <div class="mk-why">
-        <p>콘크리트 · 아스팔트 · 지붕은 햇빛을 받으면 빨리 데워지고, 물을 머금지 못해 물이 증발하며 열을 가져가는 일도 적습니다.</p>
+        <p>콘크리트, 아스팔트, 지붕은 햇빛을 받으면 빨리 데워지고, 물을 머금지 못해 물이 증발하며 열을 가져가는 일도 적습니다.</p>
         <p>나무와 풀은 그늘을 만들고 잎에서 물을 내보내며(증산) 열을 씁니다. 물은 데워지는 데 열이 많이 들어 천천히 데워집니다.</p>
-        <p>그래서 시가지가 넓고 녹지가 적은 곳일수록 땅이 더 뜨겁고, 그 열이 공기를 데워 도시가 주변보다 따뜻한 <b>열섬</b>이 나타나기 쉽습니다. 건물이 내뿜는 열(냉방 · 자동차)도 보탭니다.</p>
+        <p>그래서 시가지가 넓고 녹지가 적은 곳일수록 땅이 더 뜨겁고, 그 열이 공기를 데워 도시가 주변보다 따뜻한 <b>열섬</b>이 나타나기 쉽습니다. 건물이 내뿜는 열(냉방과 자동차)도 보탭니다.</p>
       </div>
     </section>
     <section class="mk-panel db-row">
       <h2>생각해 볼 것</h2>
       <ol class="mk-steps">
-        <li>세종과 화성을 고르고 위성 영상만 켠 뒤 2016년과 2025년을 견주어 보세요. 새로 생긴 시가지는 원래 산 · 논 · 밭 가운데 어떤 땅이었나요? 「건물이 들어선 해」 지도와 함께 보세요.</li>
+        <li>세종과 화성을 고르고 위성 영상만 켠 뒤 2016년과 2025년을 견주어 보세요. 새로 생긴 시가지는 원래 산, 논, 밭 가운데 어떤 땅이었나요? 「건물이 들어선 해」 지도와 함께 보세요.</li>
         <li>「여름 지표면 온도」에서 가장 뜨거운 곳과 가장 시원한 곳을 찾아 눌러 보세요. 그 칸의 토지 피복은 무엇인가요?</li>
-        <li>도시마다 위성이 지나간 날이 다릅니다. 도시끼리 온도 자체가 아니라 「시가지 − 나무」 차이를 견주는 까닭은 무엇인가요?</li>
-        <li>도시 안에 공원과 하천을 늘리면 열섬이 줄어드는 까닭을 이 지도의 값으로 설명해 보세요.</li>
+        <li>도시마다 위성이 지나간 날이 다릅니다. 도시끼리 온도 자체가 아니라 「시가지 − 나무」 차이를 견주는 이유는 무엇인가요?</li>
+        <li>도시 안에 공원과 하천을 늘리면 열섬이 줄어드는 이유를 이 지도의 값으로 설명해 보세요.</li>
       </ol>
     </section>
     <footer class="mk-source">
-      <p><b>자료</b> 토지 피복: ESA WorldCover 10m 2021 v200(© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium), CC BY 4.0. 건물 넓이: European Commission JRC, GHSL GHS-BUILT-S R2023A(1975~2020, 5년 간격), CC BY 4.0. 지표면 온도: 미국 지질조사국(USGS) Landsat 8 · 9 Collection 2 Level-2 ST_B10, 저작권 없음 — Microsoft Planetary Computer에서 읽음. 위성 영상: Sentinel-2 cloudless by EOX IT Services GmbH(Copernicus Sentinel data), 2016년판 CC BY 4.0 · 2018년판부터 CC BY-NC-SA 4.0. 경계: 옛 통계청(현 국가데이터처) 2018년 행정 경계(southkorea-maps). 모두 2026년 10월 20일에 받았습니다.</p>
-      <p><b>계산</b> 도시 경계 안의 칸만 세고, 칸 넓이는 위도에 맞추어 셈했습니다. 토지 피복 열한 가지를 여섯 무리로 묶었습니다(풀 · 덤불에는 습지 · 이끼, 맨땅에는 눈 · 얼음을 넣음). 지표면 온도는 6월~9월 중순 장면 가운데 경계 안에 구름이 가장 적은 장면 하나를 골라, 구름 · 구름 그림자 칸을 빼고 토지 피복 무리마다 평균했습니다. 광주는 옛 광주광역시 구역(2026년 7월부터 전남광주통합특별시), 제주시는 추자도를 뺀 제주섬 부분입니다. 만든 방법: scripts/build-dashboard-land.py.</p>
+      <p><b>자료</b> 토지 피복: ESA WorldCover 10m 2021 v200(© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium), CC BY 4.0. 건물 넓이: European Commission JRC, GHSL GHS-BUILT-S R2023A(1975~2020, 5년 간격), CC BY 4.0. 지표면 온도: 미국 지질조사국(USGS) Landsat 8, 9 Collection 2 Level-2 ST_B10, 저작권 없음(Microsoft Planetary Computer에서 읽음). 위성 영상: Sentinel-2 cloudless by EOX IT Services GmbH(Copernicus Sentinel data), 2016년판 CC BY 4.0, 2018년판부터 CC BY-NC-SA 4.0. 경계: 옛 통계청(현 국가데이터처) 2018년 행정 경계(southkorea-maps). 모두 2026년 10월 20일에 받았습니다.</p>
+      <p><b>계산</b> 도시 경계 안의 칸만 세고, 칸 넓이는 위도에 맞추어 셈했습니다. 토지 피복 열한 가지를 여섯 무리로 묶었습니다(풀과 덤불에는 습지와 이끼, 맨땅에는 눈과 얼음을 넣음). 지표면 온도는 6월~9월 중순 장면 가운데 경계 안에 구름이 가장 적은 장면 하나를 골라, 구름과 구름 그림자 칸을 빼고 토지 피복 무리마다 평균했습니다. 광주는 옛 광주광역시 구역(2026년 7월부터 전남광주통합특별시), 제주시는 추자도를 뺀 제주섬 부분입니다. 만든 방법: scripts/build-dashboard-land.py.</p>
       <p><b>한계</b> WorldCover는 2020년판과 2021년판의 만드는 방법이 달라, ESA는 두 판의 차이에 실제 변화와 방법의 차이가 섞여 있다고 안내합니다. 그래서 2021년판 하나만 쓰고, 해에 따른 변화는 위성 영상과 GHSL로 봅니다. GHSL의 옛 해(1970~1990년대) 값은 그때 영상의 해상도가 낮아 덜 정확합니다. 지표면 온도는 위성이 지나간 오전 11시쯤 한순간의 땅 표면 온도이고, 기온이나 밤의 열섬과는 다릅니다.</p>
     </footer>`;
   injectStyle();
@@ -365,7 +365,7 @@ export async function main(el) {
       setYears(); syncUrl();
     }
   });
-  shareButton($('#dbShare'), () => location.href, () => `${city().name} · ${LAYERS.find((x) => x.id === st.l).name} · 위성 ${st.a}년과 ${st.b}년`);
+  shareButton($('#dbShare'), () => location.href, () => `${city().name}, ${LAYERS.find((x) => x.id === st.l).name}, 위성 ${st.a}년과 ${st.b}년`);
   sync();
   let rt;
   addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!root.hidden) { $('#dbBuilt').innerHTML = builtChart(); $('#dbLst').innerHTML = lstChart(); } }, 160); });

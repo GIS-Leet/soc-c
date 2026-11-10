@@ -2,7 +2,7 @@
 // 자료: data/maps/refugees/flows.json(UNHCR Refugee Population Statistics Database, scripts/build-map-refugees.mjs).
 // 흐름 = 그해 말 남의 나라에 있는 난민 · 비호 신청자 · 그 밖의 국제 보호가 필요한 사람(출신국 × 비호국 쌍).
 // 핵심은 「대부분은 멀리 가지 못한다」 — 국경을 맞댄 이웃 나라로 간 비율과 거리를 자료에서 계산해 보여 준다.
-import { $, $$, esc, fmt, tips, params, setParams, shareButton, initPage } from './map-kit.mjs?v=6473793e';
+import { $, $$, esc, fmt, tips, params, setParams, shareButton, initPage } from './map-kit.mjs?v=94212cfc';
 
 const st = { m: 'out', c: null };
 let D, C, W, T;
@@ -75,7 +75,7 @@ function draw() {
   for (const [iso, d] of Object.entries(D.shapes)) {
     const cls = iso === sel ? ' is-sel' : partners.has(iso) && sel ? ' is-pt' : '';
     const c = C[iso];
-    g += `<path class="rf-land${cls}" d="${d}" data-iso="${iso}" data-tip="${esc(`${ko(iso)}|떠난 사람 ${man(c?.out || 0)} · 받은 사람 ${man(c?.in || 0)}`)}"/>`;
+    g += `<path class="rf-land${cls}" d="${d}" data-iso="${iso}" data-tip="${esc(`${ko(iso)}|떠난 사람 ${man(c?.out || 0)}, 받은 사람 ${man(c?.in || 0)}`)}"/>`;
   }
   // 흐름 — 굵기는 사람 수의 제곱근(가장 큰 흐름이 16px)
   const lines = flows.slice().reverse().map((f) => {
@@ -89,7 +89,7 @@ function draw() {
     const tx = x1 - qx, ty = y1 - qy, tl = Math.hypot(tx, ty) || 1;
     const ex = x1 - (tx / tl) * ah, ey = y1 - (ty / tl) * ah;
     const nx = -ty / tl, ny = tx / tl;
-    const tip = esc(`${ko(o)} → ${ko(a)}|${fmt(v)}명|난민 ${fmt(f[2])} · 비호 신청자 ${fmt(f[3])} · 그 밖 ${fmt(f[4])}|${nb ? '국경을 맞댄 이웃 나라' : '이웃 나라 아님'} · 수도 사이 약 ${fmt(Math.round(km(o, a) / 10) * 10)}km`);
+    const tip = esc(`${ko(o)} → ${ko(a)}|${fmt(v)}명|난민 ${fmt(f[2])}, 비호 신청자 ${fmt(f[3])}, 그 밖 ${fmt(f[4])}|${nb ? '국경을 맞댄 이웃 나라' : '이웃 나라 아님'}, 수도 사이 약 ${fmt(Math.round(km(o, a) / 10) * 10)}km`);
     const dash = nb ? '' : ` stroke-dasharray="${u(Math.max(4, wpx * 1.4))} ${u(Math.max(3, wpx * 0.9))}"`;
     return `<g class="rf-flow ${nb ? 'is-nb' : 'is-far'}" data-tip="${tip}">
       <path class="rf-hit" d="M${x0},${y0}Q${qx},${qy} ${ex},${ey}" stroke-width="${u(wpx + 10)}"/>
@@ -133,8 +133,8 @@ function panel() {
   const say = $('#rfSay');
   if (!st.c) {
     const s = G;
-    const top = rankList().slice(0, 3).map(([i]) => ko(i)).join(' · ');
-    say.innerHTML = `<p>${yr()}, 나라 밖으로 피해 다른 나라에 있는 사람은 <b>${man(s.raw)} 명</b>입니다. 난민 ${man(s.ref)} · 비호 신청자 ${man(s.asy)} · 그 밖의 국제 보호가 필요한 사람 ${man(s.oip)}입니다.</p>
+    const top = rankList().slice(0, 3).map(([i]) => ko(i)).join(', ');
+    say.innerHTML = `<p>${yr()}, 나라 밖으로 피해 다른 나라에 있는 사람은 <b>${man(s.raw)} 명</b>입니다. 난민 ${man(s.ref)}, 비호 신청자 ${man(s.asy)}, 그 밖의 국제 보호가 필요한 사람 ${man(s.oip)}입니다.</p>
       <p>출신을 아는 사람 가운데 <b>${fmt(s.share, 0)}%</b>는 국경을 맞댄 이웃 나라에 있습니다. 수도 사이 거리로 재면 절반이 <b>${fmt(Math.round(s.med / 10) * 10)}km</b> 안에 있습니다.</p>
       <p>${st.m === 'out' ? `가장 많이 떠난 나라는 ${esc(top)}입니다.` : `가장 많이 받은 나라는 ${esc(top)}입니다. 받은 사람의 <b>${fmt(INC, 0)}%</b>는 고소득 나라가 아닌 곳에 있습니다.`}</p>`;
   } else {
@@ -143,11 +143,11 @@ function panel() {
     const c = C[st.c];
     const nbTop = list.filter((f) => isNb(f[0], f[1])).slice(0, 3).map((f) => ko(st.m === 'out' ? f[1] : f[0]));
     say.innerHTML = st.m === 'out'
-      ? `<p><b>${esc(c.ko)}</b>에서 나라 밖으로 피한 사람은 <b>${fmt(s.raw)}명</b>입니다(난민 ${man(s.ref)} · 비호 신청자 ${man(s.asy)} · 그 밖 ${man(s.oip)}).</p>
-        <p>이 가운데 <b>${fmt(s.share ?? 0, 0)}%</b>가 국경을 맞댄 이웃 나라${nbTop.length ? `(${esc(nbTop.join(' · '))})` : ''}에 있습니다.${s.med != null ? ` 절반은 수도 사이 <b>${fmt(Math.round(s.med / 10) * 10)}km</b> 안에 있습니다.` : ''}</p>
+      ? `<p><b>${esc(c.ko)}</b>에서 나라 밖으로 피한 사람은 <b>${fmt(s.raw)}명</b>입니다(난민 ${man(s.ref)}, 비호 신청자 ${man(s.asy)}, 그 밖 ${man(s.oip)}).</p>
+        <p>이 가운데 <b>${fmt(s.share ?? 0, 0)}%</b>가 국경을 맞댄 이웃 나라${nbTop.length ? `(${esc(nbTop.join(', '))})` : ''}에 있습니다.${s.med != null ? ` 절반은 수도 사이 <b>${fmt(Math.round(s.med / 10) * 10)}km</b> 안에 있습니다.` : ''}</p>
         ${c.idp ? `<p>나라 안에서 집을 떠나 떠도는 사람(국내 실향민)도 <b>${man(c.idp)}</b> 명입니다. 국경을 넘지 않아 지도에는 선이 없습니다.</p>` : ''}`
-      : `<p><b>${esc(c.ko)}</b>에 있는 사람은 <b>${fmt(s.raw)}명</b>입니다(난민 ${man(s.ref)} · 비호 신청자 ${man(s.asy)} · 그 밖 ${man(s.oip)}).</p>
-        <p>이 가운데 <b>${fmt(s.share ?? 0, 0)}%</b>가 국경을 맞댄 이웃 나라${nbTop.length ? `(${esc(nbTop.join(' · '))})` : ''}에서 왔습니다.${s.med != null ? ` 절반은 수도 사이 <b>${fmt(Math.round(s.med / 10) * 10)}km</b> 안에서 왔습니다.` : ''}</p>`;
+      : `<p><b>${esc(c.ko)}</b>에 있는 사람은 <b>${fmt(s.raw)}명</b>입니다(난민 ${man(s.ref)}, 비호 신청자 ${man(s.asy)}, 그 밖 ${man(s.oip)}).</p>
+        <p>이 가운데 <b>${fmt(s.share ?? 0, 0)}%</b>가 국경을 맞댄 이웃 나라${nbTop.length ? `(${esc(nbTop.join(', '))})` : ''}에서 왔습니다.${s.med != null ? ` 절반은 수도 사이 <b>${fmt(Math.round(s.med / 10) * 10)}km</b> 안에서 왔습니다.` : ''}</p>`;
   }
   // 순위 — 전체 보기면 나라 순위, 나라를 골랐으면 그 나라의 상대
   const max = (rows) => Math.max(...rows.map((r) => r[1]), 1);
@@ -201,7 +201,7 @@ export async function main() {
         <figcaption class="rf-key">
           <span><svg viewBox="0 0 40 10" aria-hidden="true"><path d="M2 5H32" class="rf-k-nb"/><path d="M38 5L31 1.5V8.5Z" class="rf-k-nbh"/></svg>국경을 맞댄 이웃 나라로</span>
           <span><svg viewBox="0 0 40 10" aria-hidden="true"><path d="M2 5H32" class="rf-k-far"/><path d="M38 5L31 1.5V8.5Z" class="rf-k-farh"/></svg>더 먼 나라로(점선)</span>
-          <span class="rf-w">굵기 = 사람 수 <svg viewBox="0 0 120 18" aria-hidden="true">${[1e5, 5e5, 2e6].map((v, i) => `<line x1="${4 + i * 40}" x2="${30 + i * 40}" y1="9" y2="9" stroke-width="${Math.max(0.8, 16 * Math.sqrt(v / sum(D.flows[0])))}"/>`).join('')}</svg><small>10만 · 50만 · 200만</small></span>
+          <span class="rf-w">굵기 = 사람 수 <svg viewBox="0 0 120 18" aria-hidden="true">${[1e5, 5e5, 2e6].map((v, i) => `<line x1="${4 + i * 40}" x2="${30 + i * 40}" y1="9" y2="9" stroke-width="${Math.max(0.8, 16 * Math.sqrt(v / sum(D.flows[0])))}"/>`).join('')}</svg><small>10만, 50만, 200만</small></span>
         </figcaption>
       </figure>
       <section class="mk-panel rf-rankbox"><h2 id="rfRankH"></h2><ol class="rf-rank" id="rfRank"></ol><p class="mk-note" id="rfRankNote"></p></section>
@@ -214,22 +214,22 @@ export async function main() {
         </div>
         <div class="mk-field"><label for="rfPick" id="rfPickL">출신국 고르기</label><select id="rfPick" class="st-field rf-pick"></select></div>
         <div class="mk-why" id="rfSay"></div>
-        <div class="mk-why rf-kor" id="rfKorLine"><p>대한민국에 있는 사람은 <b>${fmt(korS.raw)}명</b>입니다(난민 ${fmt(korS.ref)} · 비호 신청자 ${fmt(korS.asy)}). 받은 나라 가운데 ${korRank}번째입니다.</p></div>
+        <div class="mk-why rf-kor" id="rfKorLine"><p>대한민국에 있는 사람은 <b>${fmt(korS.raw)}명</b>입니다(난민 ${fmt(korS.ref)}, 비호 신청자 ${fmt(korS.asy)}). 받은 나라 가운데 ${korRank}번째입니다.</p></div>
         <div class="mk-tools"><button type="button" class="opt" id="rfKor">대한민국 보기</button><button type="button" class="opt" id="rfBack" hidden>세계 전체로</button><button type="button" class="share-btn" id="rfShare">공유</button></div>
       </aside>
     </div>
     <section class="mk-panel rf-think">
       <h2>생각해 볼 것</h2>
       <ol class="mk-steps">
-        <li>시리아 · 남수단 · 미얀마를 차례로 골라 보세요. 이웃 나라로 간 비율이 높은 까닭은 무엇일까요? 급히 떠나는 사람에게 돈 · 서류 · 교통이 어떤 차이를 만들까요?</li>
-        <li>베네수엘라 · 우크라이나는 이웃 나라 비율이 낮은 편입니다. 점선이 향하는 나라들은 어떤 공통점이 있나요? 같은 언어, 먼저 간 가족, 이동의 자유 같은 것을 떠올려 보세요.</li>
+        <li>시리아, 남수단, 미얀마를 차례로 골라 보세요. 이웃 나라로 간 비율이 높은 이유는 무엇일까요? 급히 떠나는 사람에게 돈, 서류, 교통이 어떤 차이를 만들까요?</li>
+        <li>베네수엘라와 우크라이나는 이웃 나라 비율이 낮은 편입니다. 점선이 향하는 나라들은 어떤 공통점이 있나요? 같은 언어, 먼저 간 가족, 이동의 자유 같은 것을 떠올려 보세요.</li>
         <li>「받은 나라」로 바꾸어 보세요. 가장 많이 받은 나라들은 부유한 나라일까요? 난민을 받는 부담은 누가 지고 있나요?</li>
         <li>대한민국에 있는 사람의 ${fmt((korS.asy / korS.raw) * 100, 0)}%는 아직 심사를 기다리는 비호 신청자입니다. 우리나라는 난민을 얼마나, 어떻게 받아야 할까요?</li>
       </ol>
     </section>`;
-  $('#mkSource').innerHTML = `<p><b>자료</b> UNHCR Refugee Population Statistics Database(유엔난민기구 난민 통계, <a href="${D.url}">Refugee Data Finder</a>), ${D.year}년 말 기준, ${D.fetched} 받음. CC BY 4.0 — <a href="${D.terms}">이용 약관</a>. 나라 경계와 수도 위치는 Natural Earth(공공 저작물), 소득 분류는 세계은행(<a href="stats.html">통계로 보는 세계</a>와 같은 자료).</p>
+  $('#mkSource').innerHTML = `<p><b>자료</b> UNHCR Refugee Population Statistics Database(유엔난민기구 난민 통계, <a href="${D.url}">Refugee Data Finder</a>), ${D.year}년 말 기준, ${D.fetched} 받음. CC BY 4.0(<a href="${D.terms}">이용 약관</a>). 나라 경계와 수도 위치는 Natural Earth(공공 저작물), 소득 분류는 세계은행(<a href="stats.html">통계로 보는 세계</a>와 같은 자료).</p>
     <p><b>계산</b> 흐름 하나 = 출신국 × 비호국 한 쌍에 있는 난민 + 비호 신청자 + 그 밖의 국제 보호가 필요한 사람입니다. 이웃 나라는 땅으로 국경을 맞댄 나라(해외 영토 포함)이고, 거리는 두 나라 수도 사이의 대권 거리입니다. 「절반은 몇 km 안」은 사람 수로 무게를 준 거리의 중앙값입니다.</p>
-    <p><b>한계</b> 그해에 새로 떠난 사람이 아니라 그해 말에 남의 나라에 머물던 사람의 수이고, 오래전에 떠난 사람도 들어 있습니다. 유엔 팔레스타인 난민 구호 기구(UNRWA)가 맡는 팔레스타인 난민과, 국경을 넘지 않은 국내 실향민(UNHCR 집계 ${man(D.total.idps)} 명)은 선에 없습니다. 출신 불명 · 무국적인 사람은 합계에만 들어 있습니다. 나라마다 세는 방법이 달라 추정값이 섞여 있습니다. 수도 사이 거리는 실제로 걸은 길이 아닙니다.</p>`;
+    <p><b>한계</b> 그해에 새로 떠난 사람이 아니라 그해 말에 남의 나라에 머물던 사람의 수이고, 오래전에 떠난 사람도 들어 있습니다. 유엔 팔레스타인 난민 구호 기구(UNRWA)가 맡는 팔레스타인 난민과, 국경을 넘지 않은 국내 실향민(UNHCR 집계 ${man(D.total.idps)} 명)은 선에 없습니다. 출신 불명이거나 무국적인 사람은 합계에만 들어 있습니다. 나라마다 세는 방법이 달라 추정값이 섞여 있습니다. 수도 사이 거리는 실제로 걸은 길이 아닙니다.</p>`;
   const style = document.createElement('style');
   style.textContent = `
     .rf-mapbox { padding: 0; min-height: 0; }
@@ -297,7 +297,7 @@ export async function main() {
   const onMode = (v) => { if (v === st.m) return; st.m = v; if (st.c && !(C[st.c][v === 'out' ? 'out' : 'in'] > 0)) st.c = null; draw(); };
   if (window.Stratum?.segmented) window.Stratum.segmented(seg, onMode);
   else seg.addEventListener('click', (e) => { const b = e.target.closest('[data-value]'); if (b) onMode(b.dataset.value); });
-  shareButton($('#rfShare'), () => location.href, () => (st.c ? `${ko(st.c)} — ${st.m === 'out' ? '떠난 사람이 간 곳' : '온 사람의 출신'}` : '난민의 출신국과 비호국'));
+  shareButton($('#rfShare'), () => location.href, () => (st.c ? `${ko(st.c)}, ${st.m === 'out' ? '떠난 사람이 간 곳' : '온 사람의 출신'}` : '난민의 출신국과 비호국'));
   let rt;
   addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(draw, 150); });
   draw();

@@ -1,7 +1,7 @@
 // 살기 좋은 곳의 기준과 시·도 순위 — 시·도 지표 여덟 개에 가중치를 주어 합친 점수로 지도를 칠한다(다기준 평가).
 // 자료: data/stats/korea.json(국가데이터처 KOSIS). 지표마다 0~1로 맞춘 뒤(최솟값 0 · 최댓값 1) 가중 평균한다.
 // 핵심은 「기준이 바뀌면 순위가 바뀐다」 — 같은 자료로도 무엇을 중요하게 보느냐에 따라 답이 달라진다.
-import { $, $$, esc, fmt, tips, quantileClasses, SEQ, legendBar, params, setParams, shareButton, initPage } from './map-kit.mjs?v=6473793e';
+import { $, $$, esc, fmt, tips, quantileClasses, SEQ, legendBar, params, setParams, shareButton, initPage } from './map-kit.mjs?v=94212cfc';
 
 // 기준 — dir: +1 클수록 좋음, -1 작을수록 좋음, 0 학생이 고름(density: 북적임/한적함)
 const CRIT = [
@@ -17,7 +17,7 @@ const CRIT = [
 const PRESETS = [
   { id: 'equal', name: '모두 같게', w: { doctor: 1, culture: 1, income: 1, fiscal: 1, vacant: 1, waste: 1, density: 1, temp: 1 }, dense: 1 },
   { id: 'care', name: '의료 중시', w: { doctor: 3, culture: 0, income: 1, fiscal: 0, vacant: 1, waste: 0, density: 1, temp: 1 }, dense: 1 },
-  { id: 'young', name: '문화 · 소득 중시', w: { doctor: 1, culture: 2, income: 3, fiscal: 2, vacant: 0, waste: 0, density: 2, temp: 0 }, dense: 1 },
+  { id: 'young', name: '문화와 소득 중시', w: { doctor: 1, culture: 2, income: 3, fiscal: 2, vacant: 0, waste: 0, density: 2, temp: 0 }, dense: 1 },
   { id: 'quiet', name: '쾌적한 환경 중시', w: { doctor: 0, culture: 2, income: 0, fiscal: 0, vacant: 0, waste: 2, density: 3, temp: 2 }, dense: -1 },
 ];
 const st = { w: { ...PRESETS[0].w }, dense: 1, u: null, preset: 'equal' };
@@ -53,7 +53,7 @@ function draw() {
   for (const r of list) {
     const s = K.map.shapes[r.code];
     if (!s) continue;
-    g += `<path class="lv-shape${st.u === r.code ? ' is-sel' : ''}" d="${s.d}" style="fill:var(${C.of(r.s)})" data-code="${r.code}" data-tip="${esc(`${r.name}|점수 ${fmt(r.s, 1)} · ${rank[r.code]}위`)}"/>`;
+    g += `<path class="lv-shape${st.u === r.code ? ' is-sel' : ''}" d="${s.d}" style="fill:var(${C.of(r.s)})" data-code="${r.code}" data-tip="${esc(`${r.name}|점수 ${fmt(r.s, 1)}, ${rank[r.code]}위`)}"/>`;
   }
   const NUDGE = { 31: [8, 30], 23: [-8, 4], 11: [2, -2] };
   for (const r of list) {
@@ -67,7 +67,7 @@ function draw() {
   $('#lvRank').innerHTML = sorted.map((r) => {
     const d = base[r.code] - rank[r.code];
     const move = d > 0 ? `<em class="up">▲${d}</em>` : d < 0 ? `<em class="down">▼${-d}</em>` : '<em>–</em>';
-    const top = r.parts.filter((p) => p.w > 0).sort((a, b) => b.v * b.w - a.v * a.w).slice(0, 2).map((p) => CRIT.find((c) => c.id === p.id).label).join(' · ');
+    const top = r.parts.filter((p) => p.w > 0).sort((a, b) => b.v * b.w - a.v * a.w).slice(0, 2).map((p) => CRIT.find((c) => c.id === p.id).label).join(', ');
     return `<li class="${st.u === r.code ? 'is-sel' : ''}" data-code="${r.code}" data-tip="${esc(`${r.name}|점수 ${fmt(r.s, 1)}|점수를 끌어올린 기준: ${top || '—'}`)}">
       <span class="lv-r">${rank[r.code]}</span><span class="lv-n">${esc(r.short)}</span>
       <span class="lv-bar"><i style="width:${r.s}%;background:var(${C.of(r.s)})"></i></span><span class="lv-s">${fmt(r.s, 1)}</span>${move}</li>`;
@@ -79,7 +79,7 @@ function draw() {
   }
   $$('#lvPresets .opt').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.p === st.preset)));
   $$('#lvDense .st-segmented__item').forEach((b) => { const on = Number(b.dataset.v) === st.dense; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', String(on)); });
-  const top3 = sorted.slice(0, 3).map((r) => r.short).join(' · ');
+  const top3 = sorted.slice(0, 3).map((r) => r.short).join(', ');
   const bot = sorted[sorted.length - 1].short;
   const moved = sorted.filter((r) => Math.abs(base[r.code] - rank[r.code]) >= 3).length;
   $('#lvSay').innerHTML = `<p>지금 기준으로는 <b>${esc(top3)}</b>이 위, <b>${esc(bot)}</b>이 맨 아래입니다.</p>
@@ -107,7 +107,7 @@ export async function main() {
         <h2>기준과 무게</h2>
         <div class="mk-tools" id="lvPresets">${PRESETS.map((x) => `<button type="button" class="opt" data-p="${x.id}">${esc(x.name)}</button>`).join('')}</div>
         ${CRIT.map((c) => `<div class="mk-field">
-          <label for="w-${c.id}"><span>${esc(c.label)} <small class="lv-hint">${esc(c.hint)} · ${esc(ind(c.id).year)}</small></span><output id="o-${c.id}"></output></label>
+          <label for="w-${c.id}"><span>${esc(c.label)} <small class="lv-hint">${esc(c.hint)}, ${esc(ind(c.id).year)}</small></span><output id="o-${c.id}"></output></label>
           ${c.dir === 0 ? `<div class="st-segmented lv-dense" id="lvDense"><button type="button" class="st-segmented__item" data-v="1">높을수록 좋음</button><button type="button" class="st-segmented__item" data-v="-1">낮을수록 좋음</button></div>` : ''}
           <input type="range" id="w-${c.id}" min="0" max="3" step="1" data-c="${c.id}" aria-describedby="lvHelp"></div>`).join('')}
         <p class="mk-note" id="lvHelp">0이면 그 기준을 보지 않고, 3이면 가장 무겁게 봅니다.</p>
@@ -119,11 +119,11 @@ export async function main() {
       <h2>생각해 볼 것</h2>
       <ol class="mk-steps">
         <li>「모두 같게」에서 1위인 곳은 어떤 기준 덕분일까요? 순위 줄에 마우스를 올려 보세요.</li>
-        <li>「의료 중시」와 「쾌적한 환경 중시」를 번갈아 눌러 보세요. 서울과 제주 · 강원의 자리가 어떻게 바뀌나요?</li>
+        <li>「의료 중시」와 「쾌적한 환경 중시」를 번갈아 눌러 보세요. 서울과 제주, 강원의 자리가 어떻게 바뀌나요?</li>
         <li>점수에 들어가지 않은 것(일자리의 종류, 집값, 가족과 친구, 학교)은 무엇일까요? 행복의 기준이 사람마다 다르다는 것은 지도에서 어떻게 드러나나요?</li>
       </ol>
     </section>`;
-  $('#mkSource').innerHTML = `<p><b>자료</b> 국가데이터처(옛 통계청) 국가통계포털(KOSIS) — ${CRIT.map((c) => `${ind(c.id).name} ${ind(c.id).year}`).join(' · ')}. 자세한 값은 <a href="stats.html?scope=kr">통계로 보는 세계 · 우리나라 시·도</a>.</p>
+  $('#mkSource').innerHTML = `<p><b>자료</b> 국가데이터처(옛 통계청) 국가통계포털(KOSIS)의 ${CRIT.map((c) => `${ind(c.id).name} ${ind(c.id).year}`).join(', ')}. 자세한 값은 <a href="stats.html?scope=kr">「통계로 보는 세계」의 우리나라 시·도</a>.</p>
     <p><b>계산</b> 기준마다 17개 시·도 가운데 가장 나은 곳을 1, 가장 못한 곳을 0으로 맞춘 뒤(인구 밀도는 로그 눈금), 고른 무게로 평균해 100점으로 바꿨습니다. 지표마다 해가 다르고, 점수는 상대적인 위치일 뿐 실제 삶의 만족을 잰 값이 아닙니다.</p>`;
   const style = document.createElement('style');
   style.textContent = `

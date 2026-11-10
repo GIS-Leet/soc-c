@@ -48,7 +48,7 @@ function head(d, list) {
   const sorted = list.slice().sort((a, b) => b.v - a.v);
   const top = sorted[0], bot = sorted[sorted.length - 1];
   return `<div class="wd-head">
-      <div class="wd-title"><p class="wd-topic">${esc(K.topics.find((t) => t.id === d.topic).name)} · ${esc(d.year)}</p><h2>${esc(d.name)}</h2></div>
+      <div class="wd-title"><p class="wd-topic">${esc(K.topics.find((t) => t.id === d.topic).name)}, ${esc(d.year)}</p><h2>${esc(d.name)}</h2></div>
       <dl class="wd-figs">
         <div class="wd-kor"><dt>전국</dt><dd>${d.nation != null ? withUnit(d.nation, d) : '—'}</dd></div>
         <div><dt>가장 높은 곳</dt><dd>${esc(top.short)} ${num(top.v, d)}</dd></div>
@@ -99,12 +99,12 @@ function barsHtml(d, list, C) {
       <span class="kr-bars__t"><i style="left:${a}%;width:${w}%;background:var(${C.of(r.v)})"></i>${nat != null ? `<b style="left:${nat}%"></b>` : ''}</span>
       <span class="kr-bars__v">${num(r.v, d)}</span></li>`;
   }).join('')}</ol>
-  <p class="wd-cap">${nat != null ? '세로선은 전국 값 · ' : ''}${log ? '로그 눈금(한 칸마다 10배) · ' : ''}단위: ${esc(d.unit || '—')}</p>`;
+  <p class="wd-cap">${nat != null ? '세로선은 전국 값, ' : ''}${log ? '로그 눈금(한 칸마다 10배), ' : ''}단위: ${esc(d.unit || '—')}</p>`;
 }
 
 function tableHtml(d, list) {
   const sorted = list.slice().sort((a, b) => b.v - a.v);
-  return `<details class="kr-tablebox"><summary>표로 보기 · ${list.length}곳</summary><div class="wd-tablewrap"><table class="dtable wd-table">
+  return `<details class="kr-tablebox"><summary>표로 보기 (${list.length}곳)</summary><div class="wd-tablewrap"><table class="dtable wd-table">
     <thead><tr><th scope="col">순위</th><th scope="col">시·도</th><th scope="col">${esc(d.name)}${d.unit ? ` (${esc(d.unit)})` : ''}</th></tr></thead>
     <tbody>${d.nation != null ? `<tr class="wd-agg"><td></td><td>전국</td><td>${num(d.nation, d)}</td></tr>` : ''}${sorted.map((r, i) => `<tr class="${st.u === r.code ? 'is-hl s1' : ''}"><td>${i + 1}</td><td>${esc(r.name)}</td><td>${num(r.v, d)}</td></tr>`).join('')}</tbody>
   </table></div></details>`;
@@ -129,7 +129,7 @@ function draw() {
     ? `${K.merged.name}(2026년 7월 출범)의 값입니다. 광주와 전남을 함께 칠했습니다.`
     : (d.year < '2026' ? '광주와 전남은 통합(2026년 7월) 전 값이라 따로 보여 줍니다.' : '');
   $('#krTable').innerHTML = tableHtml(d, list);
-  $('#krSrc').textContent = `KOSIS 통계표 ${d.src.join(' · ')}`;
+  $('#krSrc').textContent = `KOSIS 통계표 ${d.src.join(', ')}`;
   toUrl();
 }
 
@@ -166,7 +166,7 @@ function rowsForCopy() {
   if (d.nation != null) out.push(['전국', d.nation, d.year]);
   for (const r of list.slice().sort((a, b) => b.v - a.v)) out.push([r.name, r.v, d.year]);
   out.push([]);
-  out.push([`출처: 국가데이터처 국가통계포털(KOSIS) ${d.src.join(', ')}${d.calc ? ` · 계산: ${d.calc}` : ''} · 정리 Leet's Geographia`]);
+  out.push([`출처: 국가데이터처 국가통계포털(KOSIS) ${d.src.join(', ')}${d.calc ? `, 계산: ${d.calc}` : ''}, 정리 Leet's Geographia`]);
   return out;
 }
 
@@ -195,7 +195,7 @@ export async function initKorea(say) {
   host.addEventListener('pointerleave', () => tip.hide());
   $('#krShare').addEventListener('click', () => {
     const d = K.indicators.find((x) => x.id === st.k);
-    openShare(toUrl(), `우리나라 시·도 · ${d.name}${st.u ? ` · 강조: ${(K.units.find((u) => u.code === st.u) || { name: K.merged.name }).name}` : ''}`);
+    openShare(toUrl(), `우리나라 시·도의 ${d.name}${st.u ? `, 강조: ${(K.units.find((u) => u.code === st.u) || { name: K.merged.name }).name}` : ''}`);
   });
   $('#krCopy').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(rowsForCopy().map((r) => r.join('\t')).join('\n')); say('표를 복사했습니다. 엑셀이나 한글 표에 붙여 넣으세요.'); }

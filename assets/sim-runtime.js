@@ -13,7 +13,7 @@
       const info = document.querySelector(".guide-badge");
       if (info)
         info.textContent =
-          "2D 대체 보기 · 조건 변경과 수치 탐구는 계속 사용할 수 있습니다";
+          "2D 대체 보기입니다. 조건 변경과 수치 탐구는 계속 사용할 수 있습니다";
       document
         .querySelectorAll('#resetView,#rotateToggle,[data-tool="orbit"]')
         .forEach((el) => (el.disabled = true));
@@ -43,7 +43,7 @@
               max = Math.max(...values) + 1;
             ctx.font = "14px sans-serif";
             ctx.fillStyle = "#e1e6cf";
-            ctx.fillText("중앙 단면 · 실선 현재 / 점선 첫 단계", 24, 36);
+            ctx.fillText("중앙 단면(실선 현재 / 점선 첫 단계)", 24, 36);
             for (const [series, color, dash] of [
               [p.baseline, "#adc4ad", [5, 5]],
               [p.y, "#eec28a", []],

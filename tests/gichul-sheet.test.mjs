@@ -22,17 +22,17 @@ test('paginate: 단이 차면 다음 단, 쪽이 차면 다음 쪽 — 첫 쪽�
 });
 
 test('summary: 과목이 하나면 그 과목, 학년도 범위와 시행 종류, 저작권자', () => {
-  assert.deepEqual(summary(items), { subject: '한국지리', range: '2026~2027학년도 수능 · 모평', owners: '한국교육과정평가원' });
+  assert.deepEqual(summary(items), { subject: '한국지리', range: '2026~2027학년도 수능, 모평', owners: '한국교육과정평가원' });
   const mixed = summary([{ subject: '통합사회', year: 2026, exam: '3월 학평' }, { subject: '한국지리', year: 2026, exam: '수능' }]);
-  assert.equal(mixed.subject, ''); assert.equal(mixed.range, '2026학년도 수능 · 학평'); assert.equal(mixed.owners, '한국교육과정평가원 · 시도교육청');
+  assert.equal(mixed.subject, ''); assert.equal(mixed.range, '2026학년도 수능, 학평'); assert.equal(mixed.owners, '한국교육과정평가원, 시도교육청');
 });
 
 test('sheetHtml: 학습지 틀 — 러닝 헤더·이름 줄·시험 머리·바닥, 새 번호와 출처', () => {
   const h = sheetHtml(items, { title: '세계화 <1>' });
   assert.match(h, /<span class="unit">한국지리<\/span><span class="lesson">세계화 &lt;1&gt;<\/span><span class="type">PRACTICE<\/span>/);
-  assert.match(h, /class="nameline"/); assert.match(h, /<h1>세계화 &lt;1&gt; — 기출 문항<\/h1>/);
-  assert.match(h, /<b>구성<\/b>5지선다 2문항/); assert.match(h, /<b>출처<\/b>2026~2027학년도 수능 · 모평/);
-  assert.match(h, /문항 저작권 한국교육과정평가원 · 수업용 배포/);
+  assert.match(h, /class="nameline"/); assert.match(h, /<h1>세계화 &lt;1&gt; 기출 문항<\/h1>/);
+  assert.match(h, /<b>구성<\/b>5지선다 2문항/); assert.match(h, /<b>출처<\/b>2026~2027학년도 수능, 모평/);
+  assert.match(h, /문항 저작권 한국교육과정평가원, 수업용 배포/);
   assert.match(h, /<span class="no">1<\/span><span class="ref">2026학년도 수능 한국지리 3번<\/span>/);
   assert.match(h, /style="width:100%"/); assert.match(h, /style="width:80%"/);   // 자른 폭 250pt → 한 단 가득, 200pt → 80%
   assert.ok(!h.includes('id="sk-key"') && !h.includes('요점') && !h.includes('"autoPrint":true'));

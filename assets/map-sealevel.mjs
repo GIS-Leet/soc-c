@@ -2,7 +2,7 @@
 // 자료: data/maps/sealevel/(scripts/build-map-sealevel.py 가 Copernicus DEM GLO-30 에서 만든 겹침 그림과 넓이).
 // 겹침 그림의 회색 값 v = 40f + 6d — f: 처음 바다와 이어져 잠기는 단계(1~5), d: 처음 그 높이 아래가 되는 단계.
 // 핵심은 「높이만이 아니라 이어짐」 — 낮아도 바다와 떨어진 땅은 잠기지 않고, 막고 있던 둑을 넘으면 한꺼번에 잠긴다.
-import { $, $$, esc, fmt, params, setParams, shareButton, loadLeaflet, darkBase, initPage } from './map-kit.mjs?v=6473793e';
+import { $, $$, esc, fmt, params, setParams, shareButton, loadLeaflet, darkBase, initPage } from './map-kit.mjs?v=94212cfc';
 
 // 단계 색 — 먼저 잠길수록(위험이 클수록) 밝게. 낮지만 떨어진 땅은 기준 아래 색(--kr-n2) 빗금
 const LV_COL = ['--kr-s5', '--kr-s4', '--kr-s3', '--kr-s2', '--kr-s1'];
@@ -88,7 +88,7 @@ function pickText() {
   const c = cellAt(pick);
   if (!c) return '';
   if (c.out) return '계산한 범위(점선 사각형) 밖입니다.';
-  if (!c.v) return '누른 곳: 바다 · 강 · 호수이거나, 5m까지 올라도 잠기지 않는 땅입니다.';
+  if (!c.v) return '누른 곳: 바다, 강, 호수이거나, 5m까지 올라도 잠기지 않는 땅입니다.';
   const [f, d] = decode(c.v);
   if (f && f === d) return `누른 곳: 해수면이 ${hTxt(f)} 오르면 바다와 이어져 잠깁니다.`;
   if (f) return `누른 곳: 높이는 ${hTxt(d)} 아래지만 그때는 바다와 떨어져 있고, ${hTxt(f)}에서 바다와 이어져 잠깁니다.`;
@@ -118,8 +118,8 @@ async function draw() {
   $('#slLevel').setAttribute('aria-valuetext', st.k ? `해수면 ${hTxt(st.k)} 상승` : '지금 해수면');
   $('#slArea').innerHTML = `<b>${fmt(a, a < 10 ? 1 : 0)}</b><span>km²</span>`;
   $('#slAreaCap').textContent = st.m === 'height'
-    ? `높이만 보고 칠한 넓이 · 그중 ${fmt(r.cut, 1)} km²는 바다와 이어지지 않은 땅`
-    : `바다와 이어져 잠기는 땅 · 사각형 안 땅 ${fmt(s.land, 0)} km²의 ${fmt((a / s.land) * 100, 1)}%`;
+    ? `높이만 보고 칠한 넓이, 그중 ${fmt(r.cut, 1)} km²는 바다와 이어지지 않은 땅`
+    : `바다와 이어져 잠기는 땅, 사각형 안 땅 ${fmt(s.land, 0)} km²의 ${fmt((a / s.land) * 100, 1)}%`;
   // 단계별 막대
   const max = Math.max(...s.rows.map((x) => x.flood + (st.m === 'height' ? x.cut : 0)));
   $('#slBars').innerHTML = s.rows.map((x, i) => {
@@ -205,27 +205,27 @@ export async function main() {
       <section class="mk-panel">
         <h2>생각해 볼 것</h2>
         <ol class="mk-steps">
-          <li>낙동강 하구에서 「바다와 이어진 곳만」과 「높이만 보기」를 번갈아 눌러 보세요. 2m에서 두 넓이가 크게 다른 까닭은 무엇일까요? 3m가 되면 무슨 일이 일어나나요?</li>
+          <li>낙동강 하구에서 「바다와 이어진 곳만」과 「높이만 보기」를 번갈아 눌러 보세요. 2m에서 두 넓이가 크게 다른 이유는 무엇일까요? 3m가 되면 무슨 일이 일어나나요?</li>
           <li>칠해지는 땅은 바탕 지도에서 어떤 곳인가요? 큰 강의 하구, 바다를 막아 만든 들, 갯벌과 어떤 관계가 있는지 찾아보세요.</li>
           <li>같은 1m라도 곳마다 잠기는 넓이가 다릅니다. 대비할 돈과 시간이 한정되어 있다면 어디부터, 무엇을 지켜야 할까요? 그것은 누가 정해야 할까요?</li>
-          <li>이 지도에는 밀물 · 태풍 해일 · 둑이 무너지는 경우가 빠져 있습니다. 이것들을 넣으면 결과는 어떻게 달라질까요?</li>
+          <li>이 지도에는 밀물, 태풍 해일, 둑이 무너지는 경우가 빠져 있습니다. 이것들을 넣으면 결과는 어떻게 달라질까요?</li>
         </ol>
       </section>
       <section class="mk-panel">
         <h2>계산과 한계</h2>
         <div class="mk-why sl-limits">
-          <p>30m 칸마다 높이를 읽고, 바다 칸에서 출발해 「그 높이보다 낮은 칸」을 위아래 · 좌우로 따라가며 닿는 칸만 칠했습니다(연결성 분석). 넓이는 칠한 땅 칸의 넓이를 더한 값이며, 해안선 바깥 갯벌은 OpenStreetMap 육지 경계로 걸러 땅에서 뺐습니다.</p>
+          <p>30m 칸마다 높이를 읽고, 바다 칸에서 출발해 「그 높이보다 낮은 칸」을 위아래와 좌우로 따라가며 닿는 칸만 칠했습니다(연결성 분석). 넓이는 칠한 땅 칸의 넓이를 더한 값이며, 해안선 바깥 갯벌은 OpenStreetMap 육지 경계로 걸러 땅에서 뺐습니다.</p>
           <p><b>표면 높이입니다.</b> 이 자료(DSM)는 건물 지붕과 나무 꼭대기의 높이까지 담고 있어, 도시와 숲은 실제 땅보다 높게 잡힙니다. 그만큼 덜 잠기는 것처럼 보일 수 있습니다.</p>
-          <p><b>둑을 따로 다루지 않았습니다.</b> 30m 칸에 잡힐 만큼 넓은 둑과 도로는 물을 막는 것으로 계산되고, 좁은 둑 · 수문 · 배수 펌프는 반영되지 않습니다. 둑이 넘치거나 무너지는 경우도 따지지 않은 개념 실험입니다.</p>
-          <p><b>기준이 되는 바다 높이가 실제와 다릅니다.</b> 높이는 EGM2008 지오이드에서 잰 값인데, 실제 그 바다의 평균 해수면은 해류 · 바람 · 수온 때문에 지오이드와 조금씩 어긋납니다. 특히 서해안은 밀물과 썰물의 차가 커서, 밀물 때 바닷물은 평균보다 훨씬 높이 올라옵니다. 0.5m처럼 작은 값은 오차 안에 들 수 있습니다.</p>
-          <p><b>예측이 아닙니다.</b> 「언제 몇 m 오른다」가 아니라 「만약 몇 m 오르면」을 계산한 지도입니다. 높이 자료는 2010~2015년 위성 관측으로 만들어, 그 뒤 생긴 매립지 · 둑은 들어 있지 않습니다.</p>
+          <p><b>둑을 따로 다루지 않았습니다.</b> 30m 칸에 잡힐 만큼 넓은 둑과 도로는 물을 막는 것으로 계산되고, 좁은 둑, 수문, 배수 펌프는 반영되지 않습니다. 둑이 넘치거나 무너지는 경우도 따지지 않은 개념 실험입니다.</p>
+          <p><b>기준이 되는 바다 높이가 실제와 다릅니다.</b> 높이는 EGM2008 지오이드에서 잰 값인데, 실제 그 바다의 평균 해수면은 해류, 바람, 수온 때문에 지오이드와 조금씩 어긋납니다. 특히 서해안은 밀물과 썰물의 차가 커서, 밀물 때 바닷물은 평균보다 훨씬 높이 올라옵니다. 0.5m처럼 작은 값은 오차 안에 들 수 있습니다.</p>
+          <p><b>예측이 아닙니다.</b> 「언제 몇 m 오른다」가 아니라 「만약 몇 m 오르면」을 계산한 지도입니다. 높이 자료는 2010~2015년 위성 관측으로 만들어, 그 뒤 생긴 매립지와 둑은 들어 있지 않습니다.</p>
           <p class="sl-link"><a href="terrain.html">지형 시뮬레이터</a>에서 해수면을 올리면 낮은 땅부터 잠기는 원리를 보았습니다. 이 지도는 그 원리를 실제 우리 해안의 높이 자료에 그대로 옮겨 본 것입니다.</p>
         </div>
       </section>
     </div>`;
-  $('#mkSource').innerHTML = `<p><b>자료</b> Copernicus DEM GLO-30 Public(30m, 2026-10-20 받음, <a href="https://registry.opendata.aws/copernicus-dem/">AWS 공개 자료</a>) — produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. 물 가림(바다 · 강 · 호수)은 같은 자료의 WBM 층.</p>
+  $('#mkSource').innerHTML = `<p><b>자료</b> Copernicus DEM GLO-30 Public(30m, 2026-10-20 받음, <a href="https://registry.opendata.aws/copernicus-dem/">AWS 공개 자료</a>): produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. 물 가림(바다, 강, 호수)은 같은 자료의 WBM 층.</p>
     <p><b>육지 경계</b> OpenStreetMap 육지 다각형(osmdata.openstreetmap.de, 2026-10-19판) © OpenStreetMap contributors, ODbL. <b>바탕 지도</b> © OpenStreetMap contributors(어둡게 바꿔 보여 줌).</p>
-    <p><b>계산</b> 해수면 상승 0.5 · 1 · 2 · 3 · 5m마다, 높이(EGM2008 기준)가 그 값 이하인 칸 가운데 열린 바다와 위아래 · 좌우로 이어진 땅 칸만 셌습니다. 칸 넓이는 위도에 따라 줄어드는 것을 반영했습니다. 만드는 과정은 scripts/build-map-sealevel.py.</p>`;
+    <p><b>계산</b> 해수면 상승 0.5, 1, 2, 3, 5m마다, 높이(EGM2008 기준)가 그 값 이하인 칸 가운데 열린 바다와 위아래와 좌우로 이어진 땅 칸만 셌습니다. 칸 넓이는 위도에 따라 줄어드는 것을 반영했습니다. 만드는 과정은 scripts/build-map-sealevel.py.</p>`;
 
   const style = document.createElement('style');
   style.textContent = `
@@ -265,7 +265,7 @@ export async function main() {
   L = await loadLeaflet();
   map = L.map('slMap', { attributionControl: true });
   darkBase(L, map);
-  map.attributionControl.addAttribution('Copernicus WorldDEM-30 © DLR, Airbus (Copernicus · ESA)');
+  map.attributionControl.addAttribution('Copernicus WorldDEM-30 © DLR, Airbus (Copernicus, ESA)');
   frame = L.rectangle([[0, 0], [0, 0]], { color: css('--st-label-3') || '#999', weight: 1, dashArray: '4 4', fill: false, interactive: false }).addTo(map);
   const fit = () => { const s = site(); map.fitBounds([[s.bbox[1], s.bbox[0]], [s.bbox[3], s.bbox[2]]], { padding: [6, 6] }); };
   fit();
@@ -285,7 +285,7 @@ export async function main() {
     const b = e.target.closest('#slBars [data-k]');
     if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); st.k = Number(b.dataset.k); draw().then(() => $(`#slBars [data-k="${st.k}"]`)?.focus()); }
   });
-  shareButton($('#slShare'), () => location.href, () => `${site().name} · 해수면 ${st.k ? '+' + hTxt(st.k) : '지금'}${st.m === 'height' ? ' · 높이만 보기' : ''}`);
+  shareButton($('#slShare'), () => location.href, () => `${site().name}, 해수면 ${st.k ? '+' + hTxt(st.k) : '지금'}${st.m === 'height' ? ', 높이만 보기' : ''}`);
   await draw();
   document.body.dataset.ready = 'true';
 }

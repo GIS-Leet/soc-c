@@ -4,7 +4,7 @@
 // 카드의 기후 그래프만 축이 둘이다(왼쪽 기온 · 오른쪽 강수량). 시험과 교과서가 쓰는 꼴이라 학생이 읽을 줄 알아야
 // 하므로 일부러 남겼다. 고른 곳끼리는 같은 눈금을 써서 그래프 모양을 바로 견줄 수 있게 한다.
 // 비교 그래프는 축이 하나씩(기온 따로, 강수량 따로)이다.
-import { shiftHalfYear } from './climate-koppen.mjs?v=d1b47990';
+import { shiftHalfYear } from './climate-koppen.mjs?v=39d757b9';
 
 const W = 560, H = 300;
 const M = { l: 44, r: 52, t: 18, b: 30 };
@@ -75,7 +75,7 @@ export function climograph(st, s, { south = false, hidden = false } = {}) {
   // 달 이름과 마우스 영역
   v.order.forEach((m, i) => {
     g += `<text class="cg-month" x="${xM(i)}" y="${H - 10}" text-anchor="middle">${m + 1}</text>`;
-    const tip = `${MONTHS[m]}|기온 ${fmt(v.t[i])}℃${v.tx ? ` (최고 ${fmt(v.tx[i])} · 최저 ${fmt(v.tn[i])})` : ''}|강수량 ${fmt(v.p[i])}mm`;
+    const tip = `${MONTHS[m]}|기온 ${fmt(v.t[i])}℃${v.tx ? ` (최고 ${fmt(v.tx[i])}, 최저 ${fmt(v.tn[i])})` : ''}|강수량 ${fmt(v.p[i])}mm`;
     g += `<rect class="cg-hit" x="${M.l + i * (PW / 12)}" y="${M.t}" width="${PW / 12}" height="${PH}" data-tip="${esc(tip)}" data-i="${i}"/>`;
   });
   const label = hidden ? '이름을 가린 곳의 기후 그래프' : `${st.name}의 월평균 기온과 월강수량`;
@@ -132,7 +132,7 @@ export function compareLines(list, key, { south = false, cumulative = false, nam
     g += `<text class="cg-month" x="${x(i)}" y="${H - 10}" text-anchor="middle">${southAny ? `${i + 1}·${((i + 6) % 12) + 1}` : i + 1}</text>`;
     const unit = key === 't' ? '℃' : 'mm';
     const rows = series.map((sr, k) => `${names[k]} ${fmt(sr[i])}${unit}`).join('|');
-    g += `<rect class="cg-hit" x="${M.l + i * (pw / 12)}" y="${M.t}" width="${pw / 12}" height="${PH}" data-tip="${esc(`${southAny ? `북 ${i + 1}월 · 남 ${((i + 6) % 12) + 1}월` : MONTHS[i]}|${rows}`)}" data-i="${i}"/>`;
+    g += `<rect class="cg-hit" x="${M.l + i * (pw / 12)}" y="${M.t}" width="${pw / 12}" height="${PH}" data-tip="${esc(`${southAny ? `북 ${i + 1}월, 남 ${((i + 6) % 12) + 1}월` : MONTHS[i]}|${rows}`)}" data-i="${i}"/>`;
   }
   return `<svg class="cg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${key === 't' ? '월평균 기온 비교' : cumulative ? '누적 강수량 비교' : '월강수량 비교'}">${g}</svg>`;
 }

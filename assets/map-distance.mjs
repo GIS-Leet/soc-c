@@ -3,7 +3,7 @@
 // 자료: data/maps/distance/cities.json — OSRM(OpenStreetMap 도로망)으로 미리 계산한 30개 도시 사이 자동차 시간 · 도로 거리
 //       (scripts/build-map-distance.mjs). 바탕: data/stats/korea.json 의 시·도 경계(같은 정거 원통 도법).
 // 땅 모양은 도시들이 옮겨 간 만큼 둘레의 점을 거리 가중 평균(역거리 가중, IDW)으로 함께 밀어 「고무판」처럼 늘인다.
-import { $, $$, esc, fmt, tips, DIV, legendBar, params, setParams, shareButton, initPage } from './map-kit.mjs?v=affb9c7a';
+import { $, $$, esc, fmt, tips, DIV, legendBar, params, setParams, shareButton, initPage } from './map-kit.mjs?v=da9cb168';
 
 // korea.json 지도와 같은 투영(scripts/build-korea-stats.mjs 의 BOX · P)
 const BOX = { lon0: 124.55, lat0: 38.65, lon1: 132.0, w: 560 };
@@ -125,7 +125,7 @@ function drawMap() {
   const dots = C.rows.map((r) => {
     const me = r.i === C.o, pos = LAB[r.id] || 'r';
     const [tx, ty, an] = { r: [7, 4, 'start'], l: [-7, 4, 'end'], t: [0, -8, 'middle'], b: [0, 14, 'middle'] }[pos];
-    const tip = me ? `${r.name}|출발 도시` : r.sec == null ? `${r.name}|도로로 닿지 않음` : `${r.name}${isIsland(r) ? ' (배 포함)' : ''}|직선 ${fmt(r.km, 0)}km · 도로 ${fmt(r.road, 0)}km|자동차 ${hm(r.sec)}`;
+    const tip = me ? `${r.name}|출발 도시` : r.sec == null ? `${r.name}|도로로 닿지 않음` : `${r.name}${isIsland(r) ? ' (배 포함)' : ''}|직선 ${fmt(r.km, 0)}km, 도로 ${fmt(r.road, 0)}km|자동차 ${hm(r.sec)}`;
     const shape = r.kind === 'capital' ? `<rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5"/>` : `<circle r="4"/>`;
     return `<g id="ds-${r.id}" class="ds-city${me ? ' is-o' : ''}${st.c === r.id ? ' is-sel' : ''}${isIsland(r) ? ' is-island' : ''}" data-city="${r.id}" data-tip="${esc(tip)}" tabindex="0" role="button" aria-label="${esc(tip.replace(/\|/g, ', '))}" style="--c:${colorOf(r)}">
       ${me ? '<circle class="ds-ohalo" r="11"/>' : ''}${shape}<text x="${tx}" y="${ty}" text-anchor="${an}">${esc(r.name)}</text></g>`;
@@ -151,7 +151,7 @@ function drawScatter() {
   g += `<line class="ds-avg" x1="${X(0)}" y1="${Y(0)}" x2="${X(xe)}" y2="${Y(xe / C.kmh)}"/><text class="ds-ax ds-avgt" x="${X(xe * 0.5) + 6}" y="${Y(xe * 0.5 / C.kmh) + 14}">가운데값 빠르기</text>`;
   g += `<text class="ds-ax" x="${(W + m.l) / 2}" y="${H - 4}" text-anchor="middle">직선 거리(km)</text><text class="ds-ax" transform="translate(11 ${(H - m.b + m.t) / 2}) rotate(-90)" text-anchor="middle">자동차 시간(시간)</text>`;
   for (const r of pts) {
-    const tip = `${r.name}${isIsland(r) ? ' (배 포함)' : ''}|직선 ${fmt(r.km, 0)}km · ${hm(r.sec)}|직선 100km에 ${fmt((r.sec / 60) / (r.km / 100), 0)}분`;
+    const tip = `${r.name}${isIsland(r) ? ' (배 포함)' : ''}|직선 ${fmt(r.km, 0)}km, ${hm(r.sec)}|직선 100km에 ${fmt((r.sec / 60) / (r.km / 100), 0)}분`;
     const shape = r.kind === 'capital' ? `<rect x="${X(r.km) - 4}" y="${Y(r.sec / 3600) - 4}" width="8" height="8" rx="1.5"/>` : `<circle cx="${X(r.km)}" cy="${Y(r.sec / 3600)}" r="4"/>`;
     g += `<g class="ds-pt${st.c === r.id ? ' is-sel' : ''}" style="--c:${colorOf(r)}" data-city="${r.id}" data-tip="${esc(tip)}">${shape}</g>`;
   }
@@ -178,8 +178,8 @@ function readout() {
       <p class="mk-note">${sel.ratio == null ? '' : sel.ratio < 0.9 ? '평균보다 빨리 닿아 시간 지도에서 안쪽으로 당겨집니다.' : sel.ratio > 1.1 ? '평균보다 더디게 닿아 시간 지도에서 바깥으로 밀려납니다.' : '평균과 비슷한 빠르기라 시간 지도에서도 자리가 거의 그대로입니다.'}</p>`
     : `<h2>${esc(C.O.name)}에서 출발하면</h2>
       <div class="mk-why"><p>직선 100km를 가는 데 걸리는 시간의 가운데값은 <b>${fmt(6000 / C.kmh, 0)}분</b>입니다.</p>
-      <p>빨리 닿는 곳: <b>${fast.map((r) => `${r.name}(${per100(r)}분)`).join(' · ')}</b>.</p>
-      <p>더디게 닿는 곳: <b>${slow.map((r) => `${r.name}(${per100(r)}분)`).join(' · ')}</b>.</p>
+      <p>빨리 닿는 곳: <b>${fast.map((r) => `${r.name}(${per100(r)}분)`).join(', ')}</b>.</p>
+      <p>더디게 닿는 곳: <b>${slow.map((r) => `${r.name}(${per100(r)}분)`).join(', ')}</b>.</p>
       ${isl ? `<p>${esc(isl.name)}는 바다를 건너야 해서 ${hm(isl.sec)}이 걸립니다(배 시간 포함).</p>` : ''}</div>
       <p class="mk-note">도시를 누르면 자세한 값이 나옵니다.</p>`;
 }
@@ -238,7 +238,7 @@ export async function main() {
       <div class="ds-side">
         <section class="mk-panel" id="dsRead" aria-live="polite"></section>
         <section class="mk-panel mk-tiphost">
-          <h2>거리와 시간 <small class="ds-sub">점 하나가 도시 하나 · 선보다 위면 더딘 곳</small></h2>
+          <h2>거리와 시간 <small class="ds-sub">점 하나가 도시 하나, 선보다 위면 더딘 곳</small></h2>
           <div id="dsScatter"></div>
           <div class="ds-legend">${legendBar(DIV.slice().reverse(), '빨리 닿음', '더디게 닿음', '평균')}
             <div class="mk-keys"><span><svg width="10" height="10" viewBox="-5 -5 10 10" aria-hidden="true"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="var(--st-label-2)"/></svg>시·도청 소재지</span><span><svg width="10" height="10" viewBox="-5 -5 10 10" aria-hidden="true"><circle r="4" fill="var(--st-label-2)"/></svg>그 밖의 도시</span></div></div>
@@ -252,22 +252,22 @@ export async function main() {
           <p>경부고속도로는 1970년 7월 7일에 개통했습니다. 이 지도에서 서울 → 부산 자동차 시간은 <b>${hm(sb.sec)}</b>(도로 ${fmt(sb.road, 0)}km)입니다.</p>
           <p>경부고속철도는 2004년 4월 1일 1단계, 2010년 11월 1일 전 구간이 개통했고, 그 뒤 서울~부산 열차 운행 시간은 <b>2시간 18분</b>이 되었습니다. 이 지도의 자동차 시간의 ${fmt((KTX / (sb.sec / 60)) * 100, 0)}%입니다. 같은 두 도시라도 무엇을 타느냐에 따라 「시간 거리」가 크게 달라집니다.</p>
         </div>
-        <p class="mk-note">고속 도로 · 고속 철도가 생기기 전에 몇 시간이 걸렸는지는 공식 기관이 낸 숫자를 찾지 못해 적지 않았습니다. 교과서나 국가기록원 자료에서 찾아 비교해 보세요.</p>
+        <p class="mk-note">고속 도로와 고속 철도가 생기기 전에 몇 시간이 걸렸는지는 공식 기관이 낸 숫자를 찾지 못해 적지 않았습니다. 교과서나 국가기록원 자료에서 찾아 비교해 보세요.</p>
       </section>
       <section class="mk-panel">
         <h2>생각해 볼 것</h2>
         <ol class="mk-steps">
           <li>「걸리는 시간」을 눌러 보세요. 서울에서 볼 때 안쪽으로 당겨지는 방향과 바깥으로 밀려나는 방향은 어디인가요? 그 방향에는 어떤 도로가 지나고, 어떤 산줄기가 있나요?</li>
-          <li>서울에서 목포는 직선 ${fmt(mk.km, 0)}km, 울진은 ${fmt(uj.km, 0)}km입니다. 그런데 자동차 시간은 ${hm(mk.sec)}과 ${hm(uj.sec)}으로 거의 같습니다. 두 방향의 땅 모양과 도로를 떠올려 까닭을 설명해 보세요.</li>
+          <li>서울에서 목포는 직선 ${fmt(mk.km, 0)}km, 울진은 ${fmt(uj.km, 0)}km입니다. 그런데 자동차 시간은 ${hm(mk.sec)}과 ${hm(uj.sec)}으로 거의 같습니다. 두 방향의 땅 모양과 도로를 떠올려 이유를 설명해 보세요.</li>
           <li>출발 도시를 부산이나 광주로 바꿔 보세요. 시간 지도의 모양이 서울과 어떻게 다른가요? 교통망이 어느 도시를 중심으로 짜여 있는지 말해 보세요.</li>
           <li>시간 거리가 줄어들면 좋은 점만 있을까요? 큰 도시로 사람과 돈이 빨려 들어가는 일(빨대 효과)과 함께 생각해 보세요.</li>
         </ol>
       </section>
     </div>`;
-  $('#mkSource').innerHTML = `<p><b>자료</b> 자동차 시간 · 도로 거리 — OSRM 시연 서버(router.project-osrm.org)의 자동차 길찾기, 도로 자료 © OpenStreetMap 기여자(ODbL). 도시 위치 — 시·도청 · 시청 · 군청을 OpenStreetMap Nominatim으로 찾은 자리. ${esc(D.meta.fetched)}에 한 번 계산해 저장했습니다(scripts/build-map-distance.mjs). 시·도청은 2025년까지의 17개 시·도 기준입니다(광주 · 전남은 2026년 7월 전남광주통합특별시로 합쳐짐). 땅 모양 — 옛 통계청(현 국가데이터처) 센서스 행정구역 경계(data/stats/korea.json).</p>
-    <p><b>예전 자료</b> 경부고속도로 개통일 — 국가기록원 「경부고속도로」 기록. 경부고속철도 개통일과 서울~부산 2시간 18분 — 한국민족문화대백과사전 「경부고속철도」(한국학중앙연구원).</p>
+  $('#mkSource').innerHTML = `<p><b>자료</b> 자동차 시간과 도로 거리: OSRM 시연 서버(router.project-osrm.org)의 자동차 길찾기, 도로 자료 © OpenStreetMap 기여자(ODbL). 도시 위치: 시·도청, 시청, 군청을 OpenStreetMap Nominatim으로 찾은 자리. ${esc(D.meta.fetched)}에 한 번 계산해 저장했습니다(scripts/build-map-distance.mjs). 시·도청은 2025년까지의 17개 시·도 기준입니다(광주와 전남은 2026년 7월 전남광주통합특별시로 합쳐짐). 땅 모양: 옛 통계청(현 국가데이터처) 센서스 행정구역 경계(data/stats/korea.json).</p>
+    <p><b>예전 자료</b> 경부고속도로 개통일: 국가기록원 「경부고속도로」 기록. 경부고속철도 개통일과 서울~부산 2시간 18분: 한국민족문화대백과사전 「경부고속철도」(한국학중앙연구원).</p>
     <p><b>계산</b> 직선 거리는 하버사인 식(지구 반지름 6,371km). 시간 지도에서는 출발 도시를 가운데 두고, 각 도시를 같은 방향으로 「자동차 시간 × 빠르기 가운데값(육지 도시들의 직선 거리 ÷ 시간)」만큼 떨어진 곳에 놓았습니다. 그래서 평균보다 빠른 곳은 안으로, 느린 곳은 밖으로 움직입니다. 색은 이 비율을 2를 밑으로 한 로그로 다섯 칸에 나눈 것입니다.</p>
-    <p><b>한계</b> OSRM 시간은 도로 등급 · 제한 속도로 어림한 「막히지 않을 때」의 시간이라 실제 운전 시간보다 짧을 수 있고, 휴게 · 신호 대기 · 출퇴근 정체가 빠져 있습니다. 제주는 OSM에 그려진 뱃길 시간이 들어간 값입니다. 가까운 도시(인천 · 수원 등)는 도심을 빠져나가는 시간이 전체에서 차지하는 몫이 커서 100km당 시간이 길게 나옵니다. 땅 모양은 도시 30곳의 움직임으로 둘레를 끌어 늘인 그림이라, 도시가 없는 곳(섬 · 산간)의 모양은 정확하지 않습니다.</p>`;
+    <p><b>한계</b> OSRM 시간은 도로 등급과 제한 속도로 어림한 「막히지 않을 때」의 시간이라 실제 운전 시간보다 짧을 수 있고, 휴게, 신호 대기, 출퇴근 정체가 빠져 있습니다. 제주는 OSM에 그려진 뱃길 시간이 들어간 값입니다. 가까운 도시(인천, 수원 등)는 도심을 빠져나가는 시간이 전체에서 차지하는 몫이 커서 100km당 시간이 길게 나옵니다. 땅 모양은 도시 30곳의 움직임으로 둘레를 끌어 늘인 그림이라, 도시가 없는 곳(섬, 산간)의 모양은 정확하지 않습니다.</p>`;
 
   const style = document.createElement('style');
   style.textContent = `
@@ -336,7 +336,7 @@ export async function main() {
     if (e.key === ' ') { e.preventDefault(); st.c = c.dataset.city === st.o ? null : c.dataset.city; draw(); setTimeout(() => $(`#ds-${c.dataset.city}`)?.focus(), 0); }
   });
   $('#dsOrigin').addEventListener('change', (e) => setOrigin(e.target.value));
-  shareButton($('#dsShare'), () => location.href, () => `출발 ${C.O.name} · ${st.mode === 'time' ? '시간 지도' : '실제 위치 지도'}`);
+  shareButton($('#dsShare'), () => location.href, () => `출발 ${C.O.name}, ${st.mode === 'time' ? '시간 지도' : '실제 위치 지도'}`);
   document.body.dataset.ready = 'true';
 }
 main().catch((e) => { console.error(e); $('#mkBody').innerHTML = '<p class="mk-wait">자료를 불러오지 못했습니다. 새로고침해 주세요.</p>'; });

@@ -1,20 +1,20 @@
 // 동아시아 바다의 경계 — 바다 위의 선(영해 · 배타적 경제 수역 · 경계선)을 한 층씩 쌓아 보고, 두 해안 사이 거리를 직접 재 본다.
 // 자료: data/maps/boundaries/boundaries.json (scripts/build-map-boundaries.py — Marine Regions(VLIZ) CC BY 4.0 · Natural Earth).
 // 핵심은 「바다가 좁아 200해리가 서로 겹친다」 — 그래서 바다의 경계는 협상으로 정해야 하고, 정해지지 않은 곳이 남는다.
-import { $, $$, esc, fmt, tips, params, setParams, shareButton, initPage } from './map-kit.mjs?v=affb9c7a';
+import { $, $$, esc, fmt, tips, params, setParams, shareButton, initPage } from './map-kit.mjs?v=da9cb168';
 
 const NM = 1.852; // 1해리 = 1.852 km
 const LAYERS = [
   { id: 't12', n: 1, name: '영해', sub: '기선에서 12해리(약 22 km)까지' },
-  { id: 'eez', n: 2, name: '배타적 경제 수역', sub: '200해리(약 370 km)까지 · 원자료의 경계' },
+  { id: 'eez', n: 2, name: '배타적 경제 수역', sub: '200해리(약 370 km)까지, 원자료의 경계' },
   { id: 'ov', n: 3, name: '200해리가 겹치는 바다', sub: '해안선에서 200해리를 다 그었을 때(계산)' },
-  { id: 'sp', n: 4, name: '공동 개발 · 주장이 겹치는 수역', sub: '원자료가 따로 나눈 곳' },
+  { id: 'sp', n: 4, name: '공동 개발 수역, 주장이 겹치는 수역', sub: '원자료가 따로 나눈 곳' },
 ];
 const COUNTRY = { KR: '--s1', KP: '--s4', CN: '--s2', JP: '--s5', RU: '--s3' };
 const LINE = {
   treaty: { name: '조약으로 정한 선', dash: '' },
   joint: { name: '공동 개발 구역 가장자리(조약)', dash: '' },
-  median: { name: '중간선 — 원자료가 계산, 합의 아님', dash: '7 5' },
+  median: { name: '중간선(원자료가 계산, 합의 아님)', dash: '7 5' },
   unsettled: { name: '합의되지 않은 선(한쪽 주장)', dash: '1.5 4' },
   limit: { name: '200해리 바깥 끝', dash: '' },
   baseline: { name: '직선 기선', dash: '' },
@@ -25,7 +25,7 @@ const SPECIAL_KO = {
   8321: '타이완 둘레',
   49003: '남중국해 섬들 둘레',
   48950: '쿠릴 열도 남부 둘레',
-  64440: '말레이시아 · 싱가포르 사이',
+  64440: '말레이시아와 싱가포르 사이',
 };
 // 지명 글자 — 지도 읽기를 돕는 자리(자료 아님). v: 어느 보기에서 보일지
 const LABELS = [
@@ -118,25 +118,25 @@ function buildMap() {
   const sp = B.special.map((s) => {
     const nm = SPECIAL_KO[s.id] || s.name;
     const kind = s.kind === 'joint' ? '공동 개발 구역' : '여러 나라(쪽)의 주장이 겹치는 수역';
-    return `<path class="bd-sp bd-sp--${s.kind}" d="${s.d}" style="fill:url(#bdHatch${s.kind === 'joint' ? 'X' : 'B'})" data-name="${esc(nm)} — ${kind}" data-tip="${esc(`${nm}|${kind}(원자료 분류)|${s.who.join(' · ')} · 원자료 넓이 ${fmt(s.area)} km²`)}"/>`;
+    return `<path class="bd-sp bd-sp--${s.kind}" d="${s.d}" style="fill:url(#bdHatch${s.kind === 'joint' ? 'X' : 'B'})" data-name="${esc(nm)} (${kind})" data-tip="${esc(`${nm}|${kind}(원자료 분류)|${s.who.join(', ')}|원자료 넓이 ${fmt(s.area)} km²`)}"/>`;
   }).join('');
   const lineOf = (l) => {
     const L = LINE[l.t];
     const who = [l.a, l.b].filter(Boolean).join(' – ') || '주장이 겹치는 수역 가장자리';
     const year = l.date ? l.date.slice(0, 4) : '';
-    return `<path class="bd-line bd-line--${l.t}" d="${l.d}" ${L.dash ? `stroke-dasharray="${L.dash}"` : ''} data-tip="${esc(`${L.name}|${who}${l.t === 'treaty' || l.t === 'joint' ? ` · ${year}년 협정` : ''}${l.len ? ` · 길이 ${fmt(l.len)} km` : ''}`)}"/>`;
+    return `<path class="bd-line bd-line--${l.t}" d="${l.d}" ${L.dash ? `stroke-dasharray="${L.dash}"` : ''} data-tip="${esc(`${L.name}|${who}${l.t === 'treaty' || l.t === 'joint' ? `, ${year}년 협정` : ''}${l.len ? `, 길이 ${fmt(l.len)} km` : ''}`)}"/>`;
   };
   const lines = B.lines.filter((l) => l.t !== 'baseline').map(lineOf).join('');
   const bases = B.lines.filter((l) => l.t === 'baseline').map(lineOf).join('');
   const places = B.places.map((p) => {
     const [x, y] = PROJ.fwd(p.lon, p.lat);
     const mark = p.id === 'dokdo' ? `<circle class="bd-pm" cx="${x}" cy="${y}" r="5"/>` : `<rect class="bd-pm" x="${x - 4.5}" y="${y - 4.5}" width="9" height="9" transform="rotate(45 ${x} ${y})"/>`;
-    return `<g class="bd-place" data-place="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)} 설명 보기" data-tip="${esc(`${p.name}|${p.id === 'dokdo' ? '대한민국 영토 · 섬' : '바닷속 암초 · 해양 과학 기지'}|눌러서 설명 보기`)}">${mark}<text class="bd-pl" x="${x + 9}" y="${y + 4}">${esc(p.name)}</text></g>`;
+    return `<g class="bd-place" data-place="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)} 설명 보기" data-tip="${esc(`${p.name}|${p.id === 'dokdo' ? '대한민국 영토인 섬' : '바닷속 암초, 해양 과학 기지가 있음'}|눌러서 설명 보기`)}">${mark}<text class="bd-pl" x="${x + 9}" y="${y + 4}">${esc(p.name)}</text></g>`;
   }).join('');
   const labels = LABELS.map((l) => { const [x, y] = PROJ.fwd(l.lon, l.lat); return `<text class="bd-lab bd-lab--${l.k}" data-v="${l.v}" x="${x.toFixed(0)}" y="${y.toFixed(0)}" text-anchor="middle">${esc(l.t)}</text>`; }).join('');
   const [x, y, w, h] = B.views[st.v];
   vb = [x, y, w, h];
-  return `<svg class="bd-svg" viewBox="${vb.join(' ')}" role="img" aria-label="동아시아 바다의 영해 · 배타적 경제 수역 · 경계선 지도. 지도를 두 번 누르면 두 곳 사이 거리를 잽니다." preserveAspectRatio="xMidYMid slice">
+  return `<svg class="bd-svg" viewBox="${vb.join(' ')}" role="img" aria-label="동아시아 바다의 영해, 배타적 경제 수역, 경계선 지도. 지도를 두 번 누르면 두 곳 사이 거리를 잽니다." preserveAspectRatio="xMidYMid slice">
     <defs>
       <pattern id="bdHatchO" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(45)"><rect width="10" height="10" fill="transparent"/><line x1="0" y1="0" x2="0" y2="10" class="bd-hl"/></pattern>
       <pattern id="bdHatchB" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="10" class="bd-hl bd-hl--b"/></pattern>
@@ -151,7 +151,7 @@ function buildMap() {
     <path class="bd-land" id="bdLandP" d="${B.land}"/><use href="#bdLandP" class="bd-land2"/>
     <g data-layer="t12">${bases}</g>
     <g data-layer="eez">${lines}</g>
-    <path class="bd-mdl" d="${B.mdl}" data-tip="남북 경계|군사 분계선 부근 · Natural Earth 국경선"/>
+    <path class="bd-mdl" d="${B.mdl}" data-tip="남북 경계|군사 분계선 부근, Natural Earth 국경선"/>
     <g class="bd-labs">${labels}</g>
     <g id="bdMeasure"></g>
     <g class="bd-places">${places}</g>
@@ -239,21 +239,21 @@ function sayMeasure() {
       ? `400해리(${fmt(400 * NM)} km)보다 짧습니다. 두 해안에서 각각 200해리를 그으면 <b>${fmt(400 - nm)}해리만큼 겹칩니다</b>. 그래서 두 나라가 경계를 나눠야 합니다.`
       : '400해리보다 깁니다. 두 해안에서 각각 200해리를 그어도 겹치지 않습니다.';
   const wa = whereIs(st.m[0]), wb = whereIs(st.m[1]);
-  out.innerHTML = `<p>${p ? `<b>${esc(p.label)}</b> — ` : ''}<b>${esc(km(D))} km</b> = ${fmt(nm, 1)}해리</p><p>${verdict}</p>
-    <p class="bd-where">A: ${esc(wa.join(' · ') || '어느 나라 수역도 아닌 바다(공해) 또는 원자료 밖')}<br>B: ${esc(wb.join(' · ') || '어느 나라 수역도 아닌 바다(공해) 또는 원자료 밖')}</p>`;
+  out.innerHTML = `<p>${p ? `<b>${esc(p.label)}</b>: ` : ''}<b>${esc(km(D))} km</b> = ${fmt(nm, 1)}해리</p><p>${verdict}</p>
+    <p class="bd-where">A: ${esc(wa.join(', ') || '어느 나라 수역도 아닌 바다(공해) 또는 원자료 밖')}<br>B: ${esc(wb.join(', ') || '어느 나라 수역도 아닌 바다(공해) 또는 원자료 밖')}</p>`;
 }
 
 const PLACE = {
   dokdo: () => {
     const u = preset('dokdo'), j = preset('dokjp');
-    return `<h3>독도 — 대한민국의 섬</h3>
+    return `<h3>독도는 대한민국의 섬</h3>
       <p>독도는 대한민국 영토이며, 경상북도 울릉군에 속한 섬입니다. 섬이므로 둘레 12해리가 대한민국 영해입니다. 이 지도는 독도 둘레 영해를 대한민국 영해로 칠했습니다.</p>
       <p>이 지도 자료로 재면 울릉도에서 독도까지 <b>${km(u.km)} km</b>, 독도에서 가장 가까운 일본 땅(오키 제도)까지 <b>${km(j.km)} km</b>입니다. 단추를 눌러 직접 재 보세요.</p>
       <div class="mk-tools"><button type="button" class="opt" data-preset="dokdo">울릉도 ↔ 독도 재기</button><button type="button" class="opt" data-preset="dokjp">독도 ↔ 일본 땅 재기</button></div>`;
   },
   ieodo: () => {
     const k = preset('ieokr'), c = preset('ieocn'), j = preset('ieojp');
-    return `<h3>이어도 — 섬이 아닌 바닷속 암초</h3>
+    return `<h3>이어도는 섬이 아닌 바닷속 암초</h3>
       <p>이어도는 가장 얕은 곳도 바닷물 아래에 잠겨 있는 암초입니다. 섬이 아니므로 영토가 될 수 없고, 영해도 갖지 않습니다. 우리나라는 이곳에 이어도 종합 해양 과학 기지를 세워(2003년 완공) 바다와 날씨를 관측합니다.</p>
       <p>이 지도 자료로 재면 이어도는 대한민국 땅(제주도)에서 <b>${km(k.km)} km</b>, 중국 땅에서 <b>${km(c.km)} km</b>, 일본 땅에서 <b>${km(j.km)} km</b> 떨어져 있습니다. 모두 200해리(${fmt(200 * NM)} km) 안이므로 이어도는 여러 나라의 200해리가 겹치는 바다에 있습니다.</p>
       <p>그래서 이어도는 영토 문제가 아니라, 한중이 배타적 경제 수역의 경계를 어디에 그을지의 문제입니다. 원자료가 계산한 중간선으로 나누면 이어도는 대한민국 쪽에 있지만, 그 선은 아직 합의된 선이 아닙니다.</p>
@@ -336,7 +336,7 @@ export async function main() {
         <div class="mk-why">
           <p>바다의 선은 해안의 기준선(기선)에서 잰 거리로 긋습니다. 유엔 해양법 협약은 기선에서 12해리까지를 영해, 200해리까지를 배타적 경제 수역으로 정합니다. 1해리는 1.852 km입니다.</p>
           <p>두 나라 해안이 400해리(${fmt(400 * NM)} km)보다 가까우면 200해리가 서로 겹칩니다. 이 지도 자료로 재면 우리나라와 일본 땅 사이 가장 가까운 곳은 <b>${km(krjp.km)} km</b>, 중국 땅과는 <b>${km(krcn.km)} km</b>입니다.</p>
-          <p>대한민국 해안에서 200해리를 다 그으면 그 바다(약 ${fmt(s.kr200 / 1e4)}만 km²)의 <b>${fmt(pctOv, 1)}%</b>가 중국 · 일본 · 러시아 해안의 200해리와 겹칩니다. 동아시아 바다에서는 200해리를 그대로 가질 수 있는 나라가 없고, 이웃 나라와 나눠야 합니다.</p>
+          <p>대한민국 해안에서 200해리를 다 그으면 그 바다(약 ${fmt(s.kr200 / 1e4)}만 km²)의 <b>${fmt(pctOv, 1)}%</b>가 중국, 일본, 러시아 해안의 200해리와 겹칩니다. 동아시아 바다에서는 200해리를 그대로 가질 수 있는 나라가 없고, 이웃 나라와 나눠야 합니다.</p>
           <p>나누는 방법은 협상입니다. 우리나라와 일본은 1974년 협정으로 대한 해협 쪽 대륙붕 경계(실선)와 그 남쪽의 공동 개발 구역을 정했습니다. 협상이 끝나지 않은 바다는 원자료가 두 해안에서 같은 거리인 중간선(파선)을 계산해 나눠 두었을 뿐, 나라끼리 합의한 선이 아닙니다.</p>
           <p>그래서 고기잡이처럼 당장 필요한 일은 어업 협정으로 먼저 정했습니다. 한일 어업 협정(1999년 발효)의 중간 수역과 한중 어업 협정(2001년 발효)의 잠정 조치 수역이 그것입니다. 이 두 수역은 원자료(Marine Regions)에 없어 지도에 그리지 않았습니다.</p>
         </div>
@@ -344,15 +344,15 @@ export async function main() {
       <section class="mk-panel">
         <h2>생각해 볼 것</h2>
         <ol class="mk-steps">
-          <li>1번 층만 켜고 대한 해협을 보세요. 부산과 쓰시마 사이 영해가 다른 해안보다 좁은 까닭은 무엇일까요? 두 해안 사이를 재 보세요.</li>
+          <li>1번 층만 켜고 대한 해협을 보세요. 부산과 쓰시마 사이 영해가 다른 해안보다 좁은 이유는 무엇일까요? 두 해안 사이를 재 보세요.</li>
           <li>3번 층(200해리가 겹치는 바다)을 켜고 2번 층의 경계선과 견주어 보세요. 겹치는 바다 한가운데를 지나는 선은 어떤 종류의 선인가요?</li>
           <li>독도와 이어도는 둘 다 우리 바다에 있지만 성격이 다릅니다. 섬과 바닷속 암초는 무엇이 다르고, 그 차이가 영해에 어떤 차이를 만들까요?</li>
-          <li>동아시아 전체로 넓혀 4번 층을 켜 보세요. 여러 나라의 주장이 겹치는 수역은 대개 어떤 곳(섬 · 바다의 폭)에 있나요?</li>
+          <li>동아시아 전체로 넓혀 4번 층을 켜 보세요. 여러 나라의 주장이 겹치는 수역은 대개 어떤 곳(섬, 바다의 폭)에 있나요?</li>
         </ol>
       </section>
     </div>`;
   const yrs = B.lines.filter((l) => l.t === 'treaty' && l.a === '대한민국').map((l) => l.date?.slice(0, 4));
-  $('#mkSource').innerHTML = `<p><b>자료</b> Marine Regions(벨기에 플랑드르 해양 연구소 VLIZ) 해양 경계 자료 — 배타적 경제 수역 v12(2023) · 영해 v4(2023) · 해양 경계선 v12(2023), <a href="https://www.marineregions.org">marineregions.org</a>, CC BY 4.0, 2026-10-20 받음. 독도 · 이어도 좌표는 Marine Regions 지명 사전(MRGID 48935 · 33988). 육지 · 남북 경계는 Natural Earth 1:10m(퍼블릭 도메인). 협정 연도는 원자료 경계선에 붙은 문서 날짜(${esc([...new Set(yrs)].join(' · '))}).</p>
+  $('#mkSource').innerHTML = `<p><b>자료</b> Marine Regions(벨기에 플랑드르 해양 연구소 VLIZ) 해양 경계 자료: 배타적 경제 수역 v12(2023), 영해 v4(2023), 해양 경계선 v12(2023), <a href="https://www.marineregions.org">marineregions.org</a>, CC BY 4.0, 2026-10-20 받음. 독도와 이어도 좌표는 Marine Regions 지명 사전(MRGID 48935, 33988). 육지와 남북 경계는 Natural Earth 1:10m(퍼블릭 도메인). 협정 연도는 원자료 경계선에 붙은 문서 날짜(${esc([...new Set(yrs)].join(', '))}).</p>
     <p><b>계산</b> 200해리가 겹치는 바다는 나라(남북은 하나로)마다 Natural Earth 해안선에서 200해리(370.4 km)를 그은 뒤 둘 이상이 겹치는 곳을 구했습니다. 실제 경계는 직선 기선에서 재므로 근삿값입니다. 거리는 두 육지 사이 가장 가까운 두 점의 대권 거리이며, 해안선 자료에 아주 작은 섬(마라도 등)이 빠져 있어 공식 거리와 몇 km 다를 수 있습니다.</p>
     <p><b>그리지 않은 것</b> 원자료는 독도 둘레 12해리를 별도 다각형으로 나눠 두었으나, 이 지도는 대한민국 영토인 독도의 영해로 합쳐 칠했습니다. 남북 사이 바다에는 합의된 경계가 없습니다. 지도의 남북 수역 색 경계는 원자료가 계산한 중간선을 따른 것이고, 선으로 긋지 않았습니다. 서해의 북방 한계선(NLL)은 정확한 좌표를 공개 자료로 확인하지 못해 그리지 않았습니다. 타이완 둘레 영해는 원자료 영해 층에 없습니다.</p>`;
 
@@ -453,7 +453,7 @@ export async function main() {
     if (e.target.closest('#bdNext')) { const nx = LAYERS.find((x) => !st.on.has(x.id)); if (nx) st.on.add(nx.id); draw(); return; }
     if (e.target.closest('#bdReset')) { st.on = new Set(['t12']); st.m = []; st.preset = null; st.place = null; setView('kr'); draw(); }
   });
-  shareButton($('#bdShare'), () => location.href, () => `층: ${[...st.on].map((id) => LAYERS.find((l) => l.id === id).name).join(' · ') || '없음'}${st.m.length === 2 ? ` · 잰 거리 ${km(dist(st.m[0], st.m[1]))} km` : ''}`);
+  shareButton($('#bdShare'), () => location.href, () => `층: ${[...st.on].map((id) => LAYERS.find((l) => l.id === id).name).join(', ') || '없음'}${st.m.length === 2 ? `, 잰 거리 ${km(dist(st.m[0], st.m[1]))} km` : ''}`);
   new ResizeObserver(() => scaleUi()).observe(svg);
   scaleUi();
   draw();

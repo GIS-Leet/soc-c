@@ -2,7 +2,7 @@
 // 자료: data/maps/supply/trade.json(UN Comtrade Database, scripts/build-map-supply.mjs).
 // 흐름 A → B = B 나라가 신고한 「A에서 들여온 액수」(달러). 원 = 단계마다 그 나라의 수출(상대국이 신고한 합) 또는 수입.
 // 핵심은 「한 물건이 여러 나라를 거친다」 — 부품을 만드는 나라와 조립하는 나라, 사는 나라가 다르다는 것을 자료로 확인한다.
-import { $, $$, esc, fmt, tips, params, setParams, shareButton, initPage } from './map-kit.mjs?v=6473793e';
+import { $, $$, esc, fmt, tips, params, setParams, shareButton, initPage } from './map-kit.mjs?v=94212cfc';
 
 const STAGES = [
   { id: 'parts', name: '부품', long: '① 부품을 만드는 나라' },
@@ -75,7 +75,7 @@ function draw() {
     const ah = u(Math.max(5, wpx * 1.7));
     const tx = x1 - qx, ty = y1 - qy, tl = Math.hypot(tx, ty) || 1;
     const ex = x1 - (tx / tl) * ah, ey = y1 - (ty / tl) * ah, nx = -ty / tl, ny = tx / tl;
-    return `<g class="sp-flow" data-tip="${esc(`${ko(o)} → ${ko(a)}|${usd(v)}|${P.ko} · ${ko(a)}가 신고한 수입`)}">
+    return `<g class="sp-flow" data-tip="${esc(`${ko(o)} → ${ko(a)}|${usd(v)}|${P.ko}, ${ko(a)}가 신고한 수입`)}">
       <path class="sp-hit" d="M${x0},${y0}Q${qx},${qy} ${ex},${ey}" stroke-width="${u(wpx + 10)}"/>
       <path class="sp-line" d="M${x0},${y0}Q${qx},${qy} ${ex},${ey}" stroke-width="${u(wpx)}"/>
       <path class="sp-head" d="M${x1},${y1}L${ex + nx * ah * 0.62},${ey + ny * ah * 0.62}L${ex - nx * ah * 0.62},${ey - ny * ah * 0.62}Z"/></g>`;
@@ -97,13 +97,13 @@ function draw() {
     placed.push(box(spot));
     g += `<text class="sp-lab${i === sel ? ' is-sel' : ''}" x="${spot[0]}" y="${spot[1]}" font-size="${fs}" stroke-width="${u(3)}" text-anchor="${spot[2]}">${esc(ko(i))}</text>`;
   }
-  const label = `${P.ko} ${STAGES.find((s) => s.id === st.s).long}${sel ? ` — ${ko(sel)}` : ''} 흐름 지도`;
+  const label = `${P.ko} ${STAGES.find((s) => s.id === st.s).long}${sel ? `, ${ko(sel)}` : ''} 흐름 지도`;
   box.innerHTML = `<svg class="sp-svg" viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${esc(label)}">${g}</svg>`;
   // 범례의 원 크기는 지금 단계의 값으로
   const ref = [vmax, vmax / 4];
   $('#spKeyDot').innerHTML = `<svg viewBox="0 0 70 34" aria-hidden="true">${ref.map((v, k) => `<circle cx="${k ? 52 : 18}" cy="${34 - 24 * Math.sqrt(v / vmax) * sz * 0.6 - 1}" r="${Math.max(2, 24 * Math.sqrt(v / vmax) * sz * 0.6)}" class="sp-k-dot"/>`).join('')}</svg>
-    <span>원 = ${st.s === 'use' ? '들여온 액수' : '이 나라에서 들여왔다고 신고된 액수'}<small>큰 원 ${usd(ref[0])} · 작은 원 ${usd(ref[1])} (지도에서는 넓이 기준)</small></span>`;
-  $('#spKeyLine').innerHTML = `<svg viewBox="0 0 40 10" aria-hidden="true"><path d="M2 5H32" class="sp-k-line"/><path d="M38 5L31 1.5V8.5Z" class="sp-k-head"/></svg><span>화살표 = ${esc(P.ko)}의 흐름<small>굵기는 액수의 제곱근 · 가장 굵은 선 ${usd(fmax)}</small></span>`;
+    <span>원 = ${st.s === 'use' ? '들여온 액수' : '이 나라에서 들여왔다고 신고된 액수'}<small>큰 원 ${usd(ref[0])}, 작은 원 ${usd(ref[1])} (지도에서는 넓이 기준)</small></span>`;
+  $('#spKeyLine').innerHTML = `<svg viewBox="0 0 40 10" aria-hidden="true"><path d="M2 5H32" class="sp-k-line"/><path d="M38 5L31 1.5V8.5Z" class="sp-k-head"/></svg><span>화살표 = ${esc(P.ko)}의 흐름<small>굵기는 액수의 제곱근, 가장 굵은 선 ${usd(fmax)}</small></span>`;
   panel(P);
   setParams({ s: st.s === 'parts' ? null : st.s, p: st.s === 'parts' && st.p !== '8542' ? st.p : null, c: st.c });
 }
@@ -123,22 +123,22 @@ function panel(P) {
   if (!st.c) {
     if (st.s === 'use') {
       const hubs = rank.slice(0, 8).filter(([i]) => P.exp[i] && P.imp[i] && P.exp[i] / P.imp[i] >= 0.5);
-      say.innerHTML = `<p>${D.year}년에 스마트폰을 가장 많이 들여온 나라는 <b>${esc(top3.map(([i]) => ko(i)).join(' · '))}</b>입니다. 세 나라가 세계 수입액(${usd(P.worldImp)})의 <b>${fmt(pct(top3sum, P.worldImp), 0)}%</b>를 차지합니다.</p>
+      say.innerHTML = `<p>${D.year}년에 스마트폰을 가장 많이 들여온 나라는 <b>${esc(top3.map(([i]) => ko(i)).join(', '))}</b>입니다. 세 나라가 세계 수입액(${usd(P.worldImp)})의 <b>${fmt(pct(top3sum, P.worldImp), 0)}%</b>를 차지합니다.</p>
         ${hubs.length ? `<p>${hubs.map(([i]) => `${esc(ko(i))}는 들여온 액수의 ${fmt(pct(P.exp[i], P.imp[i]), 0)}%`).join(', ')}만큼을 다시 내보냈습니다. 이런 곳은 쓰는 곳이라기보다 거쳐 가는 곳(중계 무역)에 가깝습니다.</p>` : ''}
         <p>원을 눌러 어느 나라에서 사 왔는지 보세요.</p>`;
     } else {
-      say.innerHTML = `<p>${D.year}년에 ${EUL[P.code]} 가장 많이 ${st.s === 'parts' ? '판' : '내보낸'} 나라는 <b>${esc(top3.map(([i]) => ko(i)).join(' · '))}</b>입니다. 세 나라에서 나간 것이 세계 수입액(${usd(P.worldImp)})의 <b>${fmt(pct(top3sum, P.worldImp), 0)}%</b>입니다.</p>
+      say.innerHTML = `<p>${D.year}년에 ${EUL[P.code]} 가장 많이 ${st.s === 'parts' ? '판' : '내보낸'} 나라는 <b>${esc(top3.map(([i]) => ko(i)).join(', '))}</b>입니다. 세 나라에서 나간 것이 세계 수입액(${usd(P.worldImp)})의 <b>${fmt(pct(top3sum, P.worldImp), 0)}%</b>입니다.</p>
         <p>${st.s === 'parts' ? '작고 값비싼 부품은 몇 나라에 모여서 만들어지고, 조립하는 나라로 흩어집니다. 화살표가 어디로 모이는지 보세요.' : '부품이 모이는 곳과 완성품이 떠나는 곳을 견주어 보세요. 「부품」 단계의 화살표 끝과 겹치나요?'}</p>`;
     }
   } else {
     const c = st.c;
     const fl = P.flows.filter((f) => (st.s === 'use' ? f[1] === c : f[0] === c));
-    const top = fl.slice(0, 4).map((f) => `${ko(st.s === 'use' ? f[0] : f[1])} ${usd(f[2])}`).join(' · ');
+    const top = fl.slice(0, 4).map((f) => `${ko(st.s === 'use' ? f[0] : f[1])} ${usd(f[2])}`).join(', ');
     say.innerHTML = st.s === 'use'
       ? `<p><b>${esc(ko(c))}</b>가 신고한 스마트폰 수입은 <b>${usd(P.imp[c])}</b>입니다.${top ? ` 많이 사 온 곳은 ${esc(top)}입니다.` : ''}</p>
         <p>같은 나라가 신고한 수출은 ${usd(P.exp[c])}입니다.</p>`
       : `<p>다른 나라들이 <b>${esc(ko(c))}</b>에서 들여왔다고 신고한 ${EUN[P.code]} <b>${usd(P.mirror[c])}</b>입니다.${top ? ` 많이 간 곳은 ${esc(top)}입니다.` : ''}</p>
-        <p>${esc(ko(c))} 자신이 신고한 수출은 ${usd(P.exp[c])}, 수입은 ${usd(P.imp[c])}입니다. 두 신고가 다른 까닭은 아래 「한계」에 있습니다.</p>`;
+        <p>${esc(ko(c))} 자신이 신고한 수출은 ${usd(P.exp[c])}, 수입은 ${usd(P.imp[c])}입니다. 두 신고가 다른 이유는 아래 「한계」에 있습니다.</p>`;
   }
   const mx = rank[0]?.[1] || 1;
   $('#spRankH').textContent = st.s === 'use' ? '스마트폰을 많이 들여온 나라' : `${EUL[P.code]} 많이 ${st.s === 'parts' ? '판' : '내보낸'} 나라`;
@@ -160,12 +160,12 @@ function chain() {
   const lead = order.slice(0, 2);
   const leadSum = lead.reduce((a, o) => a + (agg[o] || 0), 0);
   $$('#spChainP .opt').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cp === st.cp)));
-  $('#spChainSay').innerHTML = `<p>스마트폰을 가장 많이 내보낸 ${rows.length}곳(${esc(rows.map(([a]) => ko(a)).join(' · '))})이 들여온 ${esc(part.ko)}의 <b>${fmt(pct(leadSum, allT), 0)}%</b>가 ${esc(lead.map(ko).join(' · '))}에서 왔습니다.</p>`;
+  $('#spChainSay').innerHTML = `<p>스마트폰을 가장 많이 내보낸 ${rows.length}곳(${esc(rows.map(([a]) => ko(a)).join(', '))})이 들여온 ${esc(part.ko)}의 <b>${fmt(pct(leadSum, allT), 0)}%</b>가 ${esc(lead.map(ko).join(', '))}에서 왔습니다.</p>`;
   $('#spChain').innerHTML = rows.map(([a, r]) => {
     const segs = r.top.slice(0, 3);
     const rest = r.total - segs.reduce((x, s) => x + s[1], 0);
     return `<li><div class="sp-ch-h"><b>${esc(ko(a))}</b><span>들여온 ${esc(part.ko)} ${usd(r.total)}</span></div>
-      <div class="sp-ch-bar" role="img" aria-label="${esc(segs.map(([o, v]) => `${ko(o)} ${fmt(pct(v, r.total), 0)}%`).join(', '))}">${segs.map(([o, v]) => `<i style="width:${pct(v, r.total)}%;background:var(${col[o] || '--st-label-4'})" data-tip="${esc(`${ko(o)} → ${ko(a)}|${usd(v)} · ${fmt(pct(v, r.total), 0)}%`)}"></i>`).join('')}<i class="sp-rest" style="width:${pct(rest, r.total)}%"></i></div>
+      <div class="sp-ch-bar" role="img" aria-label="${esc(segs.map(([o, v]) => `${ko(o)} ${fmt(pct(v, r.total), 0)}%`).join(', '))}">${segs.map(([o, v]) => `<i style="width:${pct(v, r.total)}%;background:var(${col[o] || '--st-label-4'})" data-tip="${esc(`${ko(o)} → ${ko(a)}|${usd(v)}, ${fmt(pct(v, r.total), 0)}%`)}"></i>`).join('')}<i class="sp-rest" style="width:${pct(rest, r.total)}%"></i></div>
       <p class="sp-ch-k">${segs.map(([o, v]) => `<span><i style="background:var(${col[o] || '--st-label-4'})"></i>${esc(ko(o))} ${fmt(pct(v, r.total), 0)}%</span>`).join('')}<span><i class="sp-rest"></i>그 밖 ${fmt(pct(rest, r.total), 0)}%</span></p>
       ${r.self >= 1e8 ? `<p class="mk-note">자기 나라에서 되들여온 ${usd(r.self)}는 뺐습니다.</p>` : ''}</li>`;
   }).join('');
@@ -221,14 +221,14 @@ export async function main() {
       <h2>생각해 볼 것</h2>
       <ol class="mk-steps">
         <li>세 단계를 차례로 눌러 보세요. 부품을 많이 판 나라, 완성품을 많이 내보낸 나라, 많이 사 온 나라가 같은가요? 왜 한 나라에서 다 만들지 않을까요?</li>
-        <li>「조립하는 나라의 부품은 어디서 왔나」를 보세요. 조립국이 부품을 이웃 나라에서 들여오는 까닭은 무엇일까요? 기술, 임금, 거리를 함께 떠올려 보세요.</li>
+        <li>「조립하는 나라의 부품은 어디서 왔나」를 보세요. 조립국이 부품을 이웃 나라에서 들여오는 이유는 무엇일까요? 기술, 임금, 거리를 함께 떠올려 보세요.</li>
         <li>대한민국을 눌러 보세요. 우리나라는 이 사슬의 어느 단계에 강한가요? 한 단계에 몰려 있으면 어떤 점이 좋고, 어떤 점이 위험할까요?</li>
         <li>휴대 전화 한 대 값이 어느 나라에 얼마씩 돌아가는지는 이 지도로 알 수 없습니다. 무엇을 더 알아야 할까요?</li>
       </ol>
     </section>`;
-  $('#mkSource').innerHTML = `<p><b>자료</b> UN Comtrade Database(국제연합 통계처 무역 통계, <a href="${D.url}">comtradeplus.un.org</a>) 공개 API, ${D.year}년 연간 자료, ${D.fetched} 받음. 품목: ${Object.values(D.products).map((p) => p.full).join(' · ')}. 나라 경계와 수도 위치는 Natural Earth(공공 저작물).</p>
-    <p><b>계산</b> 화살표 A → B는 B 나라가 「A에서 들여왔다」고 신고한 액수입니다(대개 원산지 기준, 운임 · 보험료가 붙은 값). 「판 나라」 · 「내보낸 나라」의 크기는 이런 수입 신고를 나라별로 더한 값이고, 조사한 수출국 후보(수출 신고 상위 15곳과 주요 생산국)만 들어 있습니다. 「사 오는 나라」의 크기는 그 나라가 신고한 수입 총액입니다. ${D.year}년을 쓴 까닭은, 그 뒤의 해에는 베트남 · 대만 같은 주요국의 신고가 아직 실리지 않았기 때문입니다.</p>
-    <p><b>한계</b> 같은 거래라도 수출국이 신고한 값과 수입국이 신고한 값이 다릅니다(운임 · 보험료, 신고 시점, 원산지와 마지막 출발지의 차이). 홍콩처럼 들여와서 다시 내보내는 곳(재수출)은 수출 신고만 보면 많이 만드는 곳처럼 보입니다. 유엔 통계에서 대만은 「Other Asia, nes(기타 아시아)」라는 이름으로 실리며, 지도에서는 대만 자리에 두었습니다. 반도체 칩 · 디스플레이 · 배터리는 스마트폰에만 쓰이지 않으므로(자동차 · 컴퓨터 · 가전), 이 흐름이 모두 스마트폰 부품은 아닙니다. 금액은 달러 기준이고 물가는 고치지 않았습니다. 백만 달러보다 작은 흐름은 뺐습니다. 수입을 신고하지 않은 나라로 간 흐름은 빠져 있습니다. 이 자료는 무역액이지 이익이 어디로 가는지(설계 · 상표 · 특허)를 보여 주지 않습니다.</p>`;
+  $('#mkSource').innerHTML = `<p><b>자료</b> UN Comtrade Database(국제연합 통계처 무역 통계, <a href="${D.url}">comtradeplus.un.org</a>) 공개 API, ${D.year}년 연간 자료, ${D.fetched} 받음. 품목: ${Object.values(D.products).map((p) => p.full).join(', ')}. 나라 경계와 수도 위치는 Natural Earth(공공 저작물).</p>
+    <p><b>계산</b> 화살표 A → B는 B 나라가 「A에서 들여왔다」고 신고한 액수입니다(대개 원산지 기준, 운임과 보험료가 붙은 값). 「판 나라」와 「내보낸 나라」의 크기는 이런 수입 신고를 나라별로 더한 값이고, 조사한 수출국 후보(수출 신고 상위 15곳과 주요 생산국)만 들어 있습니다. 「사 오는 나라」의 크기는 그 나라가 신고한 수입 총액입니다. ${D.year}년을 쓴 이유는, 그 뒤의 해에는 베트남, 대만 같은 주요국의 신고가 아직 실리지 않았기 때문입니다.</p>
+    <p><b>한계</b> 같은 거래라도 수출국이 신고한 값과 수입국이 신고한 값이 다릅니다(운임과 보험료, 신고 시점, 원산지와 마지막 출발지의 차이). 홍콩처럼 들여와서 다시 내보내는 곳(재수출)은 수출 신고만 보면 많이 만드는 곳처럼 보입니다. 유엔 통계에서 대만은 「Other Asia, nes(기타 아시아)」라는 이름으로 실리며, 지도에서는 대만 자리에 두었습니다. 반도체 칩, 디스플레이, 배터리는 스마트폰에만 쓰이지 않으므로(자동차, 컴퓨터, 가전), 이 흐름이 모두 스마트폰 부품은 아닙니다. 금액은 달러 기준이고 물가는 고치지 않았습니다. 백만 달러보다 작은 흐름은 뺐습니다. 수입을 신고하지 않은 나라로 간 흐름은 빠져 있습니다. 이 자료는 무역액이지 이익이 어디로 가는지(설계, 상표, 특허)를 보여 주지 않습니다.</p>`;
   const style = document.createElement('style');
   style.textContent = `
     .sp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
@@ -294,7 +294,7 @@ export async function main() {
   const onStage = (v) => { if (v === st.s) return; st.s = v; if (st.c && !measure(prod(), st.c)) st.c = null; draw(); };
   if (window.Stratum?.segmented) window.Stratum.segmented(seg, onStage);
   else seg.addEventListener('click', (e) => { const b = e.target.closest('[data-value]'); if (b) onStage(b.dataset.value); });
-  shareButton($('#spShare'), () => location.href, () => `${prod().ko} · ${STAGES.find((s) => s.id === st.s).long}${st.c ? ` · ${ko(st.c)}` : ''}`);
+  shareButton($('#spShare'), () => location.href, () => `${prod().ko}, ${STAGES.find((s) => s.id === st.s).long}${st.c ? `, ${ko(st.c)}` : ''}`);
   let rt;
   addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(draw, 150); });
   chain();

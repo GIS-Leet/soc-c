@@ -27,7 +27,7 @@
 
 <!-- 디자인 시스템 -->
 <link rel="stylesheet" href="design-system/stratum.css?v=1ca183c4">
-<link rel="stylesheet" href="design-system/geo.css?v=03e50961">
+<link rel="stylesheet" href="design-system/geo.css?v=f1af346d">
 
 <style>
 /* ============================================================================
@@ -161,57 +161,6 @@
 .dtable-wrap { display: none; margin-top: 18px; overflow-x: auto; }
 .panel.is-table .dtable-wrap { display: block; }
 .panel.is-table .chart { display: none; }
-
-/* ══════════ 최근 답변 ══════════
-   게시판은 '목록'이라 훑기는 좋지만 들여다볼 이유를 주지 않는다.
-   방금 답이 달린 것 몇 개를 카드로 꺼내 두면 들어오자마자 읽을 것이 생긴다. */
-.recent { margin-top: clamp(24px, 3.2vw, 38px); }
-.recent[hidden] { display: none; }
-.recent__head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 13px; }
-.recent__head h2 { font-size: 12.5px; font-weight: 700; letter-spacing: var(--track-ko); color: var(--st-label); }
-.recent__head span { font-size: 11px; color: var(--st-label-3); letter-spacing: var(--track-ko); }
-.recent__rail {
-  display: flex; gap: 12px; overflow-x: auto; padding: 2px 0 8px;
-  scroll-snap-type: x proximity; scrollbar-width: thin;
-  margin-inline: calc(-1 * var(--pad-x)); padding-inline: var(--pad-x);
-  scroll-padding-inline: var(--pad-x);   /* 없으면 첫 카드에 맞춰 붙으며 판 왼쪽 끝보다 튀어나간다 */
-}
-/* 카드 높이를 미리 정해 둔다 — 목록을 받기 전에는 빈 카드 자리(--ghost)가 같은 높이로
-   서 있다가 그대로 채워진다. 받은 뒤에 구역이 새로 끼어들어 아래를 밀어내지 않는다. */
-.recent__card {
-  flex: 0 0 clamp(228px, 64vw, 292px); scroll-snap-align: start; min-height: 150px;
-  display: flex; flex-direction: column; align-items: flex-start; gap: 9px;
-  padding: 16px 17px 15px; text-align: left; cursor: pointer;
-  border-radius: var(--st-r-container);
-  background: var(--st-surface); border: 1px solid var(--st-separator);
-  box-shadow: var(--st-shadow-low);
-  transition: transform var(--st-spring-snappy-dur) var(--st-spring-snappy),
-              box-shadow var(--st-dur-fast) var(--st-ease),
-              border-color var(--st-dur-fast) var(--st-ease);
-}
-.recent__card:hover, .recent__card:focus-visible {
-  transform: translateY(-3px); box-shadow: var(--st-shadow-med);
-  border-color: var(--accent); outline: none;
-}
-.recent__card--ghost, .recent__card--ghost:hover {
-  cursor: default; transform: none; box-shadow: none;
-  background: var(--st-fill-3); border-color: transparent;
-}
-.recent__top { display: flex; align-items: center; gap: 8px; width: 100%; }
-.recent__date { margin-left: auto; font-size: 10.5px; color: var(--st-label-3);
-                font-variant-numeric: tabular-nums; }
-.recent__t {
-  font-size: 14px; font-weight: 700; letter-spacing: var(--track-ko); color: var(--st-label);
-  line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-  overflow: hidden; word-break: keep-all;
-}
-.recent__a {
-  font-size: 12px; line-height: 1.65; color: var(--st-label-2); letter-spacing: var(--track-ko);
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
-  overflow: hidden; word-break: keep-all;
-}
-.recent__go { margin-top: auto; padding-top: 4px; font-size: 11.5px; font-weight: 600;
-              color: var(--accent-ink); letter-spacing: var(--track-ko); }
 
 /* ══════════ 안내 — 질문 쓰기 바로 아래, 접힌 채로 ══════════ */
 .guide--board { margin-top: 14px; }
@@ -713,20 +662,6 @@ textarea.form-input { min-height: 130px; resize: vertical; line-height: 1.7; }
         <li><b>진짜 정말 real로 당장 해결하지 않으면 안되는 급한 사항이다</b> → <a href="https://open.kakao.com/o/siXWPozi" target="_blank" rel="noopener" class="kakao-chip"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-5.523 0-10 3.582-10 8 0 2.864 1.8 5.378 4.6 6.81l-1.135 3.99c-.114.398.334.708.68.513l4.63-3.134c.4.05.81.077 1.225.077 5.523 0 10-3.582 10-8s-4.477-8-10-8z"/></svg>채팅방 바로가기</a></li>
       </ol>
     </details>
-
-    <!-- 최근 답변 -->
-    <section class="recent" id="recent" aria-labelledby="recentCap">
-      <div class="recent__head">
-        <h2 id="recentCap">최근 답변</h2>
-        <span>최근 답이 달린 질문부터</span>
-      </div>
-      <div class="recent__rail" id="recentRail" aria-busy="true">
-        <div class="recent__card recent__card--ghost" aria-hidden="true"></div>
-        <div class="recent__card recent__card--ghost" aria-hidden="true"></div>
-        <div class="recent__card recent__card--ghost" aria-hidden="true"></div>
-        <div class="recent__card recent__card--ghost" aria-hidden="true"></div>
-      </div>
-    </section>
 
     <!-- 도구 막대 -->
     <div class="q-tools">
@@ -1431,17 +1366,16 @@ textarea.form-input { min-height: 130px; resize: vertical; line-height: 1.7; }
             const more = document.getElementById(`sem-more-${s.id}`);
             const remaining = matched - limits[s.id];
             more.hidden = remaining <= 0;
-            if (remaining > 0) more.innerHTML = `이전 질문 더 보기 &mdash; <b>${remaining}</b>건 남음`;
+            if (remaining > 0) more.innerHTML = `이전 질문 더 보기 (<b>${remaining}</b>건 남음)`;
         });
 
         renderDash(rows, all, done);
-        renderRecent();
 
         boardEmpty.hidden = boardLoadState === 'ready' && all > 0;
         noResultRow.style.display = (all > 0 && matchedTotal === 0) ? 'block' : 'none';
 
         if (currentQuery) {
-            searchStatus.innerHTML = `&ldquo;${escapeHTML(currentQuery)}&rdquo; 검색 결과 &mdash; <b>${matchedTotal}</b>건`;
+            searchStatus.innerHTML = `&ldquo;${escapeHTML(currentQuery)}&rdquo; 검색 결과 <b>${matchedTotal}</b>건`;
             searchStatus.style.display = 'block';
             searchClearBtn.style.display = 'block';
         } else {
@@ -1540,10 +1474,10 @@ textarea.form-input { min-height: 130px; resize: vertical; line-height: 1.7; }
             const showPeak = !peakUsed && b.all === peak && peak > 0 && (peakUsed = true);
             const label = (b.m === 1 || b === months[0]) ? `${b.m}월<span class="chart__y">${b.y}</span>` : `${b.m}월`;
             return `<div class="chart__band" style="--i:${i}" tabindex="0" role="group"
-                 aria-label="${b.y}년 ${b.m}월 — 질문 ${b.all}건, 답변 완료 ${b.done}건, 답변 전 ${w}건">
+                 aria-label="${b.y}년 ${b.m}월, 질문 ${b.all}건, 답변 완료 ${b.done}건, 답변 전 ${w}건">
                 <div class="chart__stack">
                     ${showPeak ? `<span class="chart__peak">${b.all}</span>` : ''}
-                    <div class="chart__tip" aria-hidden="true"><b>${b.y}년 ${b.m}월</b><u>질문 ${b.all} · 완료 ${b.done} · 대기 ${w}</u></div>
+                    <div class="chart__tip" aria-hidden="true"><b>${b.y}년 ${b.m}월</b><u>질문 ${b.all}, 완료 ${b.done}, 대기 ${w}</u></div>
                     ${seg('wait', w, topIsWait)}${seg('done', b.done, !topIsWait)}
                 </div>
                 <div class="chart__x">${label}</div>
@@ -1573,10 +1507,9 @@ textarea.form-input { min-height: 130px; resize: vertical; line-height: 1.7; }
     };
 
     // ==========================================
-    // ★ 최근 답변 카드 ★
+    // ★ 답변 시각 모음(읽음 표시에 씀) ★
     // ==========================================
     const answerTexts = new Map();   // qId -> Map(replyId -> { text, time, ts })
-    let recentSig = '';
 
     // "2026/07/14 PM 3:05" → 밀리초
     function parseTimeStr(s) {
@@ -1603,59 +1536,6 @@ textarea.form-input { min-height: 130px; resize: vertical; line-height: 1.7; }
         m.forEach(v => { if (!best || v.ts >= best.ts) best = v; });
         return best;
     }
-
-    function renderRecent() {
-        const rows = [];
-        answerTexts.forEach((_m, qId) => {
-            const li = document.getElementById(`post-${qId}`);
-            if (!li || li.dataset.secret === 'true') return;   // 비밀글은 꺼내 놓지 않는다
-            const a = latestAnswerOf(qId);
-            if (!a) return;
-            rows.push({ qId, title: li.dataset.sTitle || '(제목 없음)', text: a.text, time: a.time, ts: a.ts });
-        });
-        rows.sort((x, y) => y.ts - x.ts);
-        const top = rows.slice(0, 6);
-
-        const sec = document.getElementById('recent'), rail = document.getElementById('recentRail');
-        /* 목록을 받는 동안에는 빈 카드 자리를 그대로 둔다. 다 받고도 답변이 둘 미만일 때만 구역을 접는다. */
-        if (top.length < 2) {
-            if (boardComplete || boardLoadState === 'error') { sec.hidden = true; recentSig = ''; rail.removeAttribute('aria-busy'); }
-            return;
-        }
-        const sig = top.map(r => r.qId + r.ts).join('|');
-        if (sig === recentSig) return;
-        recentSig = sig;
-        sec.hidden = false;
-        rail.removeAttribute('aria-busy');
-
-        rail.innerHTML = top.map(r => {
-            const d = (String(r.time || '').split(' ')[0] || '').substring(5).replace('/', '.');
-            return `<button class="recent__card" type="button" onclick="window.jumpToPost('${r.qId}')">
-                <span class="recent__top">
-                    <span class="q-state q-state--done">답변 완료</span>
-                    <span class="recent__date">${escapeHTML(d)}</span>
-                </span>
-                <span class="recent__t">${escapeHTML(r.title)}</span>
-                <span class="recent__a">${escapeHTML(r.text)}</span>
-                <span class="recent__go">답변 보기</span>
-            </button>`;
-        }).join('');
-    }
-
-    // 카드에서 그 질문으로 — 걸려 있던 검색·필터·접힘·페이지네이션을 모두 풀어 준다
-    window.jumpToPost = (id) => {
-        const li = document.getElementById(`post-${id}`);
-        if (!li) return;
-        if (currentQuery) { clearTimeout(searchTimer); searchInput.value = ''; currentQuery = ''; syncSearchURL(); }
-        if (statusFilter !== 'all') { statusFilter = 'all'; if (segCtl) segCtl.select(segCtl.items[0]); }
-        const semId = li.closest('.sem').id.replace('sem-', '');
-        openState[semId] = true;
-        const idx = Array.prototype.indexOf.call(li.parentElement.children, li);
-        if (idx >= limits[semId]) limits[semId] = Math.ceil((idx + 1) / PAGE_SIZE) * PAGE_SIZE;
-        refreshBoard();
-        window.togglePost(id, li.querySelector('.q-row'), true);
-        li.scrollIntoView({ behavior: (window.Stratum && Stratum.reduceMotion()) ? 'auto' : 'smooth', block: 'center' });
-    };
 
     // 파이어베이스가 글을 하나씩 흘려 주므로, 한 틱 모았다가 한 번만 다시 그린다
     let refreshTimer = null;

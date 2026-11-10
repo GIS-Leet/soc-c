@@ -21,7 +21,7 @@ export function drawConvergence(ctx, w, h, center, lat, month, fallback) {
     y = (v) => top + ((60 - v) / 120) * mh;
   text(
     ctx,
-    `${Math.floor(month)}월 · 수렴대 중심 ${Math.abs(center).toFixed(1)}°${center >= 0 ? "N" : "S"}`,
+    `${Math.floor(month)}월, 수렴대 중심 ${Math.abs(center).toFixed(1)}°${center >= 0 ? "N" : "S"}`,
     left,
     30,
     14,
@@ -96,10 +96,10 @@ export function drawConvergence(ctx, w, h, center, lat, month, fallback) {
   arrow(ctx, cx, base - 14, cx, cy - 12, blue, 6);
   ctx.drawImage(cloudImage, 260, 0, 330, 128, cx - 68, cy - 22, 136, 44);
   text(ctx, "상승", cx + 32, base - 24, 12, ink);
-  text(ctx, "지표에서 수렴 → 상승 · 응결", cx, base + 23, 12, ink, "center");
+  text(ctx, "지표에서 수렴 → 상승, 응결", cx, base + 23, 12, ink, "center");
   text(
     ctx,
-    "NASA 지표 합성 영상 · 바람과 구름은 단순화한 모형",
+    "NASA 지표 합성 영상(바람과 구름은 단순화한 모형)",
     w / 2,
     h - 9,
     11,

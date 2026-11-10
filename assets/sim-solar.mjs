@@ -1,4 +1,4 @@
-import { drawSolar } from "./sim-solar-drawing.mjs?v=732a36d9";
+import { drawSolar } from "./sim-solar-drawing.mjs?v=7901f8f5";
 import { surfaceIllumination } from "./sim-models.mjs?v=a32b816f";
 import {
   fitCanvas,

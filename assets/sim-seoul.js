@@ -60,7 +60,7 @@ import { haversineKm, journeyMinutes } from "./sim-models.mjs";
     fillColor: "#94a3b8",
     fillOpacity: 0.16,
   })
-    .bindTooltip("서울 · 경계를 단순화한 개념도")
+    .bindTooltip("서울(경계를 단순화한 개념도)")
     .addTo(map);
   L.circleMarker([37.5665, 126.978], {
     radius: 5,
@@ -100,7 +100,7 @@ import { haversineKm, journeyMinutes } from "./sim-models.mjs";
           fillColor: color,
           fillOpacity: 0.15,
           weight: 1.2,
-        }).bindTooltip(`${name} · ${generation}기 신도시`),
+        }).bindTooltip(`${name}(${generation}기 신도시)`),
         L.circleMarker([lat, lng], {
           radius: 5,
           color: "#ffffff",
@@ -148,7 +148,7 @@ import { haversineKm, journeyMinutes } from "./sim-models.mjs";
         weight: 2,
         dashArray: "4 6",
         opacity: 0.8,
-      }).bindTooltip("광역 전철 연결축 · 개념도"),
+      }).bindTooltip("광역 전철 연결축(개념도)"),
     ),
   );
   const ring = L.polyline(
@@ -163,7 +163,7 @@ import { haversineKm, journeyMinutes } from "./sim-models.mjs";
       [37.68, 126.75],
     ],
     { color: "#697381", weight: 2, dashArray: "5 7", opacity: 0.8 },
-  ).bindTooltip("수도권 순환 교통축 · 개념도");
+  ).bindTooltip("수도권 순환 교통축(개념도)");
   const express = L.layerGroup(
     [
       [
@@ -205,7 +205,7 @@ import { haversineKm, journeyMinutes } from "./sim-models.mjs";
         weight: 3,
         opacity: 0.85,
         dashArray: "9 4",
-      }).bindTooltip(`GTX-${name} 연결 방향 · 운행·계획 구분 없는 개념도`),
+      }).bindTooltip(`GTX-${name} 연결 방향(운행·계획 구분 없는 개념도)`),
     ),
   );
   const phases = {
@@ -245,7 +245,7 @@ import { haversineKm, journeyMinutes } from "./sim-models.mjs";
   const accessPanel = document.createElement("section");
   accessPanel.className = "control-panel research-extra";
   accessPanel.innerHTML =
-    '<div class="panel-heading"><h2>거리와 이동 시간</h2><span class="panel-no">가상 조건</span></div><label for="townSelect">관찰할 대표점</label><select id="townSelect"></select><div class="control-divider"></div><div class="field-label"><label for="travelSpeed">가정 속도</label><output id="speedValue">40 km/h</output></div><input id="travelSpeed" type="range" min="20" max="120" step="5" value="40"><div class="field-label"><label for="routeFactor">우회계수 · 직선 대비</label><output id="routeValue">1.25배</output></div><input id="routeFactor" type="range" min="1" max="2" step=".05" value="1.25"><div class="field-label"><label for="accessTime">접근·대기 시간 가정</label><output id="accessValue">10분</output></div><input id="accessTime" type="range" min="0" max="30" step="1" value="10"><div class="metric-grid"><div class="metric"><span>서울 도심까지 직선거리</span><strong id="distanceValue"></strong></div><div class="metric"><span>가상 이동시간</span><strong id="journeyValue"></strong></div></div><p class="note-caption">실제 운행시간이 아닙니다. 대표점과 서울 도심 사이의 거리만 계산하고, 속도·우회·접근시간은 직접 가정합니다.</p><details><summary>대표점 거리 표</summary><div class="comparison-scroll"><table class="annual-data" id="cityData"></table></div></details>';
+    '<div class="panel-heading"><h2>거리와 이동 시간</h2><span class="panel-no">가상 조건</span></div><label for="townSelect">관찰할 대표점</label><select id="townSelect"></select><div class="control-divider"></div><div class="field-label"><label for="travelSpeed">가정 속도</label><output id="speedValue">40 km/h</output></div><input id="travelSpeed" type="range" min="20" max="120" step="5" value="40"><div class="field-label"><label for="routeFactor">직선 대비 우회계수</label><output id="routeValue">1.25배</output></div><input id="routeFactor" type="range" min="1" max="2" step=".05" value="1.25"><div class="field-label"><label for="accessTime">접근·대기 시간 가정</label><output id="accessValue">10분</output></div><input id="accessTime" type="range" min="0" max="30" step="1" value="10"><div class="metric-grid"><div class="metric"><span>서울 도심까지 직선거리</span><strong id="distanceValue"></strong></div><div class="metric"><span>가상 이동시간</span><strong id="journeyValue"></strong></div></div><p class="note-caption">실제 운행시간이 아닙니다. 대표점과 서울 도심 사이의 거리만 계산하고, 속도·우회·접근시간은 직접 가정합니다.</p><details><summary>대표점 거리 표</summary><div class="comparison-scroll"><table class="annual-data" id="cityData"></table></div></details>';
   document.querySelector(".lab-controls").append(accessPanel);
   const center = [37.5665, 126.978],
     allTowns = [["서울 도심", ...center, 0], ...first, ...second];
@@ -393,9 +393,9 @@ import { haversineKm, journeyMinutes } from "./sim-models.mjs";
       x = (lon) => 90 + ((lon - 126.6) / 0.8) * 810,
       y = (lat) => 630 - ((lat - 37.1) / 0.8) * 540;
     return (
-      '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="760" viewBox="0 0 1000 760"><rect width="1000" height="760" fill="#f5f4ef"/><g font-family="sans-serif" fill="#1b302f"><text x="40" y="45" font-size="25">서울과 신도시 · 대표점의 공간 분포</text><text x="40" y="75" font-size="14">' +
+      '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="760" viewBox="0 0 1000 760"><rect width="1000" height="760" fill="#f5f4ef"/><g font-family="sans-serif" fill="#1b302f"><text x="40" y="45" font-size="25">서울과 신도시 대표점의 공간 분포</text><text x="40" y="75" font-size="14">' +
       phases[phase].year +
-      "년대 개념도 · 실제 경계나 노선도가 아닙니다.</text>" +
+      "년대 개념도입니다. 실제 경계나 노선도가 아닙니다.</text>" +
       items
         .map(
           (t, i) =>
@@ -420,7 +420,7 @@ import { haversineKm, journeyMinutes } from "./sim-models.mjs";
       currentTown()[0] +
       " → 서울 도심 직선거리 " +
       haversineKm(center, currentTown().slice(1, 3)).toFixed(1) +
-      " km · 가상 속도 " +
+      " km, 가상 속도 " +
       $("travelSpeed").value +
       " km/h</text></g></svg>"
     );

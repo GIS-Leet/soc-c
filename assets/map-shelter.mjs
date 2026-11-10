@@ -2,7 +2,7 @@
 // 원 밖에 남는 곳(사각지대)과 그곳에 사는 사람 수를 인구 격자와 겹쳐(중첩) 센다.
 // 자료: data/maps/shelter/ — scripts/build-map-shelter.py 가 만든다(서울 열린데이터광장 OA-21063 · WorldPop 2025 100m 격자).
 // 칸마다 가장 가까운 대피 장소까지의 직선 거리를 미리 재 두었으므로, 반지름 r 만 정하면 r 보다 먼 칸이 곧 사각지대다.
-import { $, $$, esc, fmt, tips, params, setParams, shareButton, loadLeaflet, darkBase, initPage } from './map-kit.mjs?v=6473793e';
+import { $, $$, esc, fmt, tips, params, setParams, shareButton, loadLeaflet, darkBase, initPage } from './map-kit.mjs?v=94212cfc';
 
 const SPEEDS = [2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6]; // 시속 km
 const st = { v: 4, t: 5, ring: false, g: null };
@@ -63,7 +63,7 @@ function draw() {
   const r = radius();
   const total = M.all.pop;
   const out = beyond(M.all.h, r);
-  $('#shV').textContent = `시속 ${fmt(st.v, 1)}km · 1분에 ${fmt(mPerMin(), 0)}m`;
+  $('#shV').textContent = `시속 ${fmt(st.v, 1)}km, 1분에 ${fmt(mPerMin(), 0)}m`;
   $('#shT').textContent = `${st.t}분`;
   $('#shVin').value = SPEEDS.indexOf(st.v);
   $('#shTin').value = st.t;
@@ -74,7 +74,7 @@ function draw() {
     .sort((a, b) => b.p - a.p || b.out - a.out);
   const maxP = Math.max(1, ...rows.map((u) => u.p));
   $('#shGu').innerHTML = rows.map((u, i) => `<li><button type="button" class="sh-gu${st.g === u.code ? ' is-sel' : ''}" data-g="${u.code}" aria-pressed="${st.g === u.code}"
-      data-tip="${esc(`${u.name}|반지름 밖 ${man(u.out)} · ${fmt(u.p, 1)}%|대피 장소 ${u.n}곳 · 인구 격자 ${man(u.pop)}`)}">
+      data-tip="${esc(`${u.name}|반지름 밖 ${man(u.out)}, ${fmt(u.p, 1)}%|대피 장소 ${u.n}곳, 인구 격자 ${man(u.pop)}`)}">
       <span class="sh-rk">${i + 1}</span><span class="sh-n">${esc(u.name)}</span>
       <span class="sh-bar"><i style="width:${(u.p / maxP) * 100}%"></i></span><span class="sh-p">${fmt(u.p, 1)}%</span></button></li>`).join('');
   // 까닭 — 지금 값에서 계산
@@ -104,8 +104,8 @@ function pick(latlng) {
   L.circleMarker(latlng, { radius: 5, color: bg, weight: 2, fillColor: fg, fillOpacity: 1, interactive: false }).addTo(pickLayer);
   L.circleMarker([best.lat, best.lon], { radius: 6, color: fg, weight: 2, fill: false, interactive: false }).addTo(pickLayer);
   const min = bd / mPerMin();
-  $('#shPick').innerHTML = `<p><b>${esc(best.n)}</b> <small>${esc(best.g)}${best.a ? ` · 면적 ${fmt(best.a)}㎡` : ''}</small></p>
-    <p>누른 곳에서 직선 ${fmt(bd, 0)}m · 시속 ${fmt(st.v, 1)}km로 약 ${fmt(min, min < 10 ? 1 : 0)}분${bd > radius() ? ' — 지금 반지름 밖입니다' : ''}</p>`;
+  $('#shPick').innerHTML = `<p><b>${esc(best.n)}</b> <small>${esc(best.g)}${best.a ? `, 면적 ${fmt(best.a)}㎡` : ''}</small></p>
+    <p>누른 곳에서 직선 ${fmt(bd, 0)}m, 시속 ${fmt(st.v, 1)}km로 약 ${fmt(min, min < 10 ? 1 : 0)}분${bd > radius() ? ', 지금 반지름 밖입니다' : ''}</p>`;
 }
 
 export async function main() {
@@ -139,7 +139,7 @@ export async function main() {
         <div class="mk-field">
           <label for="shVin"><span>걷는 속도</span><output id="shV"></output></label>
           <input type="range" id="shVin" min="0" max="${SPEEDS.length - 1}" step="1" aria-describedby="shVhelp">
-          <p class="mk-note" id="shVhelp">보통 걸음을 시속 4km(1분에 약 67m)로 잡았습니다. 느린 걸음 · 휠체어 · 아이와 함께라면 줄여 보세요.</p>
+          <p class="mk-note" id="shVhelp">보통 걸음을 시속 4km(1분에 약 67m)로 잡았습니다. 느린 걸음, 휠체어, 아이와 함께라면 줄여 보세요.</p>
         </div>
         <div class="mk-field">
           <label for="shTin"><span>걷는 시간</span><output id="shT"></output></label>
@@ -149,8 +149,8 @@ export async function main() {
         <div class="mk-why" id="shOut"></div>
         <div class="mk-keys sh-keys">
           <span><i class="sh-k sh-k--in"></i>반지름 안</span>
-          <span><i class="sh-k sh-k--out"></i>반지름 밖 · 사람이 사는 칸</span>
-          <span><i class="sh-k sh-k--bare"></i>반지름 밖 · 사람이 없는 칸(산 · 강 · 공장 등)</span>
+          <span><i class="sh-k sh-k--out"></i>반지름 밖, 사람이 사는 칸</span>
+          <span><i class="sh-k sh-k--bare"></i>반지름 밖, 사람이 없는 칸(산, 강, 공장 등)</span>
           <span><i class="sh-k sh-k--pt"></i>지진 옥외 대피 장소 ${fmt(S.length)}곳</span>
         </div>
         <div class="mk-tools">
@@ -158,7 +158,7 @@ export async function main() {
           <button type="button" class="share-btn" id="shShare">공유</button>
         </div>
         <div class="mk-why sh-pick" id="shPick" aria-live="polite"><p class="mk-note">지도에서 아무 곳이나 누르면 가장 가까운 대피 장소와 걸리는 시간을 알려 줍니다.</p></div>
-        <h2>구별로 보면 <small class="sh-sub">반지름 밖에 사는 사람의 비율 · 누르면 그 구로 갑니다</small></h2>
+        <h2>구별로 보면 <small class="sh-sub">반지름 밖에 사는 사람의 비율, 누르면 그 구로 갑니다</small></h2>
         <ol class="sh-gulist" id="shGu"></ol>
         <div class="mk-why" id="shWhy"></div>
       </aside>
@@ -167,15 +167,15 @@ export async function main() {
       <h2>생각해 볼 것</h2>
       <ol class="mk-steps">
         <li>속도를 시속 4km에서 2km로 줄여 보세요. 같은 5분인데 반지름 밖 사람은 몇 배가 되나요? 대피 장소까지의 거리는 누구에게나 같은 거리일까요?</li>
-        <li>주황색 칸이 넓게 남는 곳을 확대해 보세요. 대피 장소가 적어서일까요, 산 · 강 · 큰 길 · 넓은 단지 때문에 빈터가 멀어서일까요?</li>
+        <li>주황색 칸이 넓게 남는 곳을 확대해 보세요. 대피 장소가 적어서일까요, 산, 강, 큰 길, 넓은 단지 때문에 빈터가 멀어서일까요?</li>
         <li>대피 장소 ${fmt(S.length)}곳 가운데 ${fmt(school)}곳은 학교, ${fmt(park)}곳은 공원입니다. 지진이 났을 때 왜 건물 안이 아니라 이런 빈터로 가라고 할까요?</li>
         <li>이 지도의 원은 직선 거리입니다. 실제로는 길을 따라 돌아가야 하고, 무너진 담이나 끊긴 길도 있을 수 있습니다. 그렇다면 실제 사각지대는 지도보다 넓을까요, 좁을까요?</li>
       </ol>
     </section>`;
-  $('#mkSource').innerHTML = `<p><b>자료</b> 서울특별시 「서울시 지진옥외대피소」(서울 열린데이터광장 OA-21063, 원본 행정안전부 재난안전데이터공유플랫폼, ${esc(M.made)} 내려받음, 공공누리 제1유형) ${fmt(S.length)}곳 ·
-      인구 격자 WorldPop Global2 R2025A 「2025년 대한민국 100m 인구」(건물이 있는 곳에 나눈 판, CC BY 4.0) · 자치구 경계 옛 통계청(현 국가데이터처) 2018(southkorea-maps 정리본).</p>
-    <p><b>계산</b> 격자 칸(약 74m × 93m)마다 가장 가까운 대피 장소까지의 <b>직선 거리</b>를 미리 재 두고, 반지름(걷는 속도 × 시간)보다 먼 칸의 인구를 더했습니다. 그래서 실제 걷는 길(돌아가는 길 · 다리 · 계단 · 담)과 대피 장소의 넓이(몇 명이 들어갈 수 있는지)는 따지지 않았습니다.
-      격자 인구는 인구 조사 값을 위성 영상과 건물 자료로 나눠 놓은 <b>추정값</b>이라 칸 하나하나의 값보다 넓은 무늬를 보는 데 알맞습니다. 낮에는 사람들이 일터 · 학교로 옮겨 가므로, 이 지도는 「사는 곳」 기준입니다.</p>`;
+  $('#mkSource').innerHTML = `<p><b>자료</b> 서울특별시 「서울시 지진옥외대피소」(서울 열린데이터광장 OA-21063, 원본 행정안전부 재난안전데이터공유플랫폼, ${esc(M.made)} 내려받음, 공공누리 제1유형) ${fmt(S.length)}곳,
+      인구 격자 WorldPop Global2 R2025A 「2025년 대한민국 100m 인구」(건물이 있는 곳에 나눈 판, CC BY 4.0), 자치구 경계 옛 통계청(현 국가데이터처) 2018(southkorea-maps 정리본).</p>
+    <p><b>계산</b> 격자 칸(약 74m × 93m)마다 가장 가까운 대피 장소까지의 <b>직선 거리</b>를 미리 재 두고, 반지름(걷는 속도 × 시간)보다 먼 칸의 인구를 더했습니다. 그래서 실제 걷는 길(돌아가는 길, 다리, 계단, 담)과 대피 장소의 넓이(몇 명이 들어갈 수 있는지)는 따지지 않았습니다.
+      격자 인구는 인구 조사 값을 위성 영상과 건물 자료로 나눠 놓은 <b>추정값</b>이라 칸 하나하나의 값보다 넓은 무늬를 보는 데 알맞습니다. 낮에는 사람들이 일터와 학교로 옮겨 가므로, 이 지도는 「사는 곳」 기준입니다.</p>`;
 
   const style = document.createElement('style');
   style.textContent = `
@@ -218,7 +218,7 @@ export async function main() {
   const pts = L.layerGroup().addTo(map);
   for (const s of S) {
     L.circleMarker([s.lat, s.lon], { radius: 2.6, renderer: ptR, weight: 1, fillOpacity: 1, color: css('--st-bedrock') || '#121815', fillColor: css('--st-label') || '#ece8dd' })
-      .bindTooltip(`${s.n}${s.a ? ` · ${fmt(s.a)}㎡` : ''}`, { direction: 'top' }).addTo(pts);
+      .bindTooltip(`${s.n}${s.a ? `, ${fmt(s.a)}㎡` : ''}`, { direction: 'top' }).addTo(pts);
   }
   const ptSize = () => { const z = map.getZoom(); const r = z <= 11 ? 1.6 : z === 12 ? 2.4 : 3.2; pts.eachLayer((m) => m.setRadius(r)); };
   map.on('zoomend', ptSize);
@@ -243,7 +243,7 @@ export async function main() {
     else map.fitBounds(bounds, { padding: [6, 6] });
     draw();
   });
-  shareButton($('#shShare'), () => location.href, () => `시속 ${fmt(st.v, 1)}km · ${st.t}분 · 반지름 ${fmt(radius(), 0)}m`);
+  shareButton($('#shShare'), () => location.href, () => `시속 ${fmt(st.v, 1)}km, ${st.t}분, 반지름 ${fmt(radius(), 0)}m`);
   draw();
   setTimeout(() => map.invalidateSize(), 50);
   document.body.dataset.ready = 'true';

@@ -554,7 +554,7 @@
         },
         {
           tag: "단계 2",
-          name: "내적 작용 — 융기",
+          name: "내적 작용(융기)",
           sea: -60,
           h: upl,
           d: "지구 내부의 힘이 땅을 위로 밀어 올립니다. 이렇게 땅을 솟게 하는 힘을 ‘내적 작용’이라 합니다.",
@@ -562,7 +562,7 @@
         },
         {
           tag: "단계 3",
-          name: "외적 작용 — 침식",
+          name: "외적 작용(침식)",
           sea: -60,
           h: eroded,
           d: "비·바람·물·빙하가 솟은 땅을 깎아 점점 낮고 완만하게 만듭니다. 이것이 ‘외적 작용’입니다.",
@@ -572,7 +572,7 @@
     },
     world: {
       cat: "대지형",
-      title: "세계의 대지형 — 습곡 산지",
+      title: "세계의 습곡 산지",
       force: "in",
       forceLabel: "내적 작용",
       example: "신기: <b>히말라야·안데스</b> / 고기: <b>우랄·애팔래치아</b>",
@@ -651,7 +651,7 @@
     },
     lava: {
       cat: "화산 지형",
-      title: "화산 지형 ② — 용암대지와 주상절리",
+      title: "용암대지와 주상절리",
       force: "in",
       forceLabel: "내적 작용",
       example: "철원 <b>용암대지</b> / 제주·한탄강 <b>주상절리</b>",
@@ -688,10 +688,10 @@
     },
     glacier: {
       cat: "빙하 지형",
-      title: "빙하 지형 — U자곡",
+      title: "빙하가 깎은 U자곡",
       force: "ex",
       forceLabel: "외적 작용",
-      example: "<b>알프스</b> · 노르웨이 <b>피오르</b>",
+      example: "<b>알프스</b>, 노르웨이 <b>피오르</b>",
       cam: [175, 165, 270],
       color: null,
       stages: [
@@ -726,7 +726,7 @@
     },
     karst: {
       cat: "카르스트 지형",
-      title: "카르스트 지형 — 돌리네",
+      title: "카르스트 지형의 돌리네",
       force: "ex",
       forceLabel: "외적 작용",
       example: "강원 <b>정선·삼척</b> / 슬로베니아 <b>카르스트</b>",
@@ -781,7 +781,7 @@
         },
         {
           tag: "단계 2",
-          name: "파도의 침식 — 해식 노치",
+          name: "파도의 침식(해식 노치)",
           sea: COAST_SEA,
           h: coastNotch,
           d: "파도는 해수면 높이의 절벽 밑부분을 집중적으로 깎습니다. 그 결과 움푹 파인 ‘해식 노치’가 생깁니다.",
@@ -1398,7 +1398,7 @@
         high = Math.max(...p.y, ...p.baseline) + 1;
       ctx.font = "14px sans-serif";
       ctx.fillStyle = style.getPropertyValue("--st-label").trim();
-      ctx.fillText("중앙 단면 · 실선 현재 / 점선 첫 단계", 20, 30);
+      ctx.fillText("중앙 단면(실선 현재 / 점선 첫 단계)", 20, 30);
       for (const [values, color, dash] of [
         [p.baseline, "--st-label-3", [5, 5]],
         [p.y, "--st-accent-ink", []],

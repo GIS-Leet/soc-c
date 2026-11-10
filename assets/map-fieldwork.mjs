@@ -2,7 +2,7 @@
 // 그리기 · 재기는 외부 라이브러리 없이 직접 한다. 길이는 하버사인 식, 넓이는 구면 다각형 넓이 식(지구 반지름 6,378,137m).
 // 작업은 이 브라우저의 localStorage 에만 저장한다(서버로 보내지 않는다). GeoJSON 내보내기 · 불러오기, 지도 그림(PNG) 내보내기.
 // 주소 검색은 OpenStreetMap Nominatim — 사용 정책에 따라 단추를 눌렀을 때만, 1초에 한 번 넘게 묻지 않는다(자동 완성 없음).
-import { $, $$, esc, fmt, params, setParams, shareButton, initPage, loadLeaflet, darkBase } from './map-kit.mjs?v=affb9c7a';
+import { $, $$, esc, fmt, params, setParams, shareButton, initPage, loadLeaflet, darkBase } from './map-kit.mjs?v=da9cb168';
 
 const KEY = 'mapFieldwork.v1';
 // 범주 — 색(--s1~s6)과 모양 · 선 무늬를 함께 바꿔 색만으로 구분하지 않는다
@@ -11,7 +11,7 @@ const CATS = [
   { id: 'facility', name: '시설', c: '--s1', shape: 'circle', dash: '9 5' },
   { id: 'photo', name: '사진 지점', c: '--s4', shape: 'square', dash: '2 6' },
   { id: 'safety', name: '안전', c: '--s5', shape: 'diamond', dash: '12 4 2 4' },
-  { id: 'nature', name: '자연 · 녹지', c: '--s3', shape: 'cross', dash: '5 5' },
+  { id: 'nature', name: '자연과 녹지', c: '--s3', shape: 'cross', dash: '5 5' },
   { id: 'etc', name: '기타', c: '--s6', shape: 'ring', dash: '1 7' },
 ];
 const cat = (id) => CATS.find((c) => c.id === id) || CATS[5];
@@ -53,7 +53,7 @@ function areaOf(ll) {
   return Math.abs((s * R_AREA * R_AREA) / 2);
 }
 const fmtLen = (m) => (m < 1000 ? `${fmt(m, 0)}m` : `${fmt(m / 1000, m < 10000 ? 2 : 1)}km`);
-const fmtArea = (a) => (a < 10000 ? `${fmt(a, 0)}m²` : a < 1e6 ? `${fmt(a / 1e4, 2)}ha · ${fmt(a / 1e6, 3)}km²` : `${fmt(a / 1e6, 2)}km²`);
+const fmtArea = (a) => (a < 10000 ? `${fmt(a, 0)}m²` : a < 1e6 ? `${fmt(a / 1e4, 2)}ha, ${fmt(a / 1e6, 3)}km²` : `${fmt(a / 1e6, 2)}km²`);
 function measure(f) {
   if (f.type === 'line') return fmtLen(pathLen(f.ll));
   if (f.type === 'area') return fmtArea(areaOf(f.ll));
@@ -84,7 +84,7 @@ function typeIcon(f) {
 // ── 저장 ──
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(toGeoJSON())); saveOk = true; } catch { saveOk = false; }
-  $('#fwSaved').textContent = saveOk ? `이 브라우저에 저장됨 · 표시 ${st.feats.length}개` : '이 브라우저에는 저장할 수 없습니다(사생활 보호 모드 등). GeoJSON으로 내보내 두세요.';
+  $('#fwSaved').textContent = saveOk ? `이 브라우저에 저장됨, 표시 ${st.feats.length}개` : '이 브라우저에는 저장할 수 없습니다(사생활 보호 모드 등). GeoJSON으로 내보내 두세요.';
 }
 function load() {
   try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j) fromGeoJSON(j, false); } catch { saveOk = false; }
@@ -132,7 +132,7 @@ function styleOf(f, selected) {
 }
 function labelText(f) {
   const nm = f.name || `${cat(f.cat).name} ${TYPES[f.type]}`;
-  return f.type === 'point' ? nm : `${nm} · ${measure(f)}`;
+  return f.type === 'point' ? nm : `${nm}, ${measure(f)}`;
 }
 function drawFeat(f) {
   if (layers[f.id]) map.removeLayer(layers[f.id]);
@@ -200,7 +200,7 @@ function updateDraft(cursor) {
   const live = cursor ? [...pts, cursor] : pts;
   let txt = '';
   if (st.mode === 'line') txt = pts.length ? `지금까지 ${fmtLen(pathLen(live))}` : '';
-  if (st.mode === 'area') txt = live.length > 2 ? `넓이 ${fmtArea(areaOf(live))} · 둘레 ${fmtLen(pathLen(live, true))}` : pts.length ? `점 ${pts.length}개 — 3개 이상 찍으세요` : '';
+  if (st.mode === 'area') txt = live.length > 2 ? `넓이 ${fmtArea(areaOf(live))}, 둘레 ${fmtLen(pathLen(live, true))}` : pts.length ? `점 ${pts.length}개, 3개 이상 찍으세요` : '';
   $('#fwLive').textContent = txt;
   $('#fwFinish').disabled = !((st.mode === 'line' && pts.length > 1) || (st.mode === 'area' && pts.length > 2));
   $('#fwUndo').disabled = !pts.length;
@@ -270,29 +270,29 @@ function renderEdit() {
   const f = st.feats.find((x) => x.id === st.sel);
   const box = $('#fwEdit');
   if (!f) {
-    box.innerHTML = `<h2>고른 표시</h2><p class="mk-note">지도나 목록에서 표시를 누르면 여기서 이름 · 메모 · 범주를 붙이고 고칠 수 있습니다. 선과 면은 하얀 꼭짓점을 끌어 모양을 바꿉니다.</p>`;
+    box.innerHTML = `<h2>고른 표시</h2><p class="mk-note">지도나 목록에서 표시를 누르면 여기서 이름, 메모, 범주를 붙이고 고칠 수 있습니다. 선과 면은 하얀 꼭짓점을 끌어 모양을 바꿉니다.</p>`;
     return;
   }
   box.innerHTML = `<h2>고른 표시 <small>${TYPES[f.type]}</small></h2>
     <dl class="fw-measure" id="fwMeasure">${measureHtml(f)}</dl>
     <div class="mk-field"><label for="fwName" class="mk-l"><span>이름</span></label><input id="fwName" class="fw-input" maxlength="80" value="${esc(f.name)}" placeholder="예: 통학로 좁은 보도"></div>
     <div class="mk-field"><span class="mk-l">범주</span><div class="fw-cats" role="radiogroup" aria-label="범주">${CATS.map((c) => `<button type="button" role="radio" aria-checked="${c.id === f.cat}" data-ec="${c.id}">${shapeSvg(c.shape, c.c, 16)}${esc(c.name)}</button>`).join('')}</div></div>
-    <div class="mk-field"><label for="fwMemo" class="mk-l"><span>메모 — 본 것, 잰 것, 생각한 까닭</span></label><textarea id="fwMemo" class="fw-input" rows="4" maxlength="2000" placeholder="예: 아침 8시 무렵 학생과 차가 함께 지나감. 보도 폭 약 1m.">${esc(f.memo)}</textarea></div>
+    <div class="mk-field"><label for="fwMemo" class="mk-l"><span>메모(본 것, 잰 것, 생각한 이유)</span></label><textarea id="fwMemo" class="fw-input" rows="4" maxlength="2000" placeholder="예: 아침 8시 무렵 학생과 차가 함께 지나감. 보도 폭 약 1m.">${esc(f.memo)}</textarea></div>
     <div class="mk-tools"><button type="button" class="opt" id="fwZoom">이 표시로 가기</button><button type="button" class="opt fw-del" id="fwDel">지우기</button></div>`;
 }
 function renderList() {
   const ul = $('#fwList');
   if (!st.feats.length) {
-    ul.innerHTML = `<li class="fw-empty">아직 표시가 없습니다. 위에서 점 · 선 · 면 도구를 골라 지도에 그려 보세요.</li>`;
+    ul.innerHTML = `<li class="fw-empty">아직 표시가 없습니다. 위에서 점, 선, 면 도구를 골라 지도에 그려 보세요.</li>`;
   } else {
     ul.innerHTML = st.feats.map((f, i) => `<li><button type="button" data-f="${f.id}" aria-pressed="${st.sel === f.id}">
-      <span class="fw-i">${typeIcon(f)}</span><span class="fw-nm">${esc(f.name || '이름 없음')}<small>${esc(cat(f.cat).name)} · ${TYPES[f.type]}</small></span><span class="fw-ms">${f.type === 'point' ? '' : esc(measure(f))}</span></button></li>`).join('');
+      <span class="fw-i">${typeIcon(f)}</span><span class="fw-nm">${esc(f.name || '이름 없음')}<small>${esc(cat(f.cat).name)}, ${TYPES[f.type]}</small></span><span class="fw-ms">${f.type === 'point' ? '' : esc(measure(f))}</span></button></li>`).join('');
   }
   const sum = { point: 0, line: 0, area: 0 };
   st.feats.forEach((f) => sum[f.type]++);
   const tl = st.feats.filter((f) => f.type === 'line').reduce((a, f) => a + pathLen(f.ll), 0);
   const ta = st.feats.filter((f) => f.type === 'area').reduce((a, f) => a + areaOf(f.ll), 0);
-  $('#fwSum').textContent = st.feats.length ? `점 ${sum.point} · 선 ${sum.line}(모두 ${fmtLen(tl)}) · 면 ${sum.area}(모두 ${fmtArea(ta)})` : '';
+  $('#fwSum').textContent = st.feats.length ? `점 ${sum.point}, 선 ${sum.line}(모두 ${fmtLen(tl)}), 면 ${sum.area}(모두 ${fmtArea(ta)})` : '';
   $('#fwExport').disabled = $('#fwPng').disabled = !st.feats.length;
 }
 
@@ -391,7 +391,7 @@ async function exportPng() {
     let q;
     if (f.type === 'point') q = P(f.ll[0]).add([14, 0]);
     else { const b = L.latLngBounds(f.ll).getCenter(); q = P(b); }
-    const t = f.type === 'point' ? f.name : `${f.name} · ${measure(f)}`;
+    const t = f.type === 'point' ? f.name : `${f.name}, ${measure(f)}`;
     g.textAlign = f.type === 'point' ? 'left' : 'center';
     g.lineWidth = 3.5; g.strokeStyle = 'rgba(0,0,0,0.85)'; g.strokeText(t, q.x, q.y);
     g.fillStyle = '#fff'; g.fillText(t, q.x, q.y);
@@ -402,7 +402,7 @@ async function exportPng() {
   g.fillRect(0, size.y - H, size.x, H);
   g.textAlign = 'left'; g.fillStyle = '#fff';
   g.font = '700 14px Pretendard, "Malgun Gothic", sans-serif';
-  g.fillText(`우리 동네 조사 지도 · ${today()}`, 12, size.y - H + 16);
+  g.fillText(`우리 동네 조사 지도 (${today()})`, 12, size.y - H + 16);
   let x = 12;
   g.font = '500 12px Pretendard, "Malgun Gothic", sans-serif';
   for (const c of CATS.filter((k) => used.has(k.id))) {
@@ -440,10 +440,10 @@ export async function main() {
       <section class="mk-panel fw-bar" aria-label="그리기 도구">
         <div class="fw-row">
           <div class="mk-tools" id="fwTools" role="toolbar" aria-label="도구">
-            <button type="button" class="opt" data-m="pan" title="이동 · 고르기 (V)">이동 · 고르기</button>
+            <button type="button" class="opt" data-m="pan" title="이동과 고르기 (V)">이동과 고르기</button>
             <button type="button" class="opt" data-m="point" title="점 (P)">${shapeSvg('circle', '--st-label', 12)} 점</button>
-            <button type="button" class="opt" data-m="line" title="선 (L)"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M3 18 L10 8 L15 14 L21 5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg> 선 · 거리</button>
-            <button type="button" class="opt" data-m="area" title="면 (A)"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M4 7 L14 3 L21 12 L15 21 L5 18 Z" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="2"/></svg> 면 · 넓이</button>
+            <button type="button" class="opt" data-m="line" title="선 (L)"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M3 18 L10 8 L15 14 L21 5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg> 선(거리)</button>
+            <button type="button" class="opt" data-m="area" title="면 (A)"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M4 7 L14 3 L21 12 L15 21 L5 18 Z" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="2"/></svg> 면(넓이)</button>
           </div>
           <div class="mk-tools fw-drawops" id="fwDrawOps" hidden>
             <button type="button" class="opt" id="fwUndo">한 점 되돌리기</button>
@@ -454,12 +454,12 @@ export async function main() {
         </div>
         <div class="fw-row">
           <div class="fw-cats" id="fwCats" role="radiogroup" aria-label="새로 그릴 표시의 범주"><span class="fw-cl">새 표시의 범주</span>${CATS.map((c) => `<button type="button" role="radio" data-c="${c.id}">${shapeSvg(c.shape, c.c, 16)}${esc(c.name)}</button>`).join('')}</div>
-          <form class="fw-search" id="fwSearch" role="search"><input id="fwQ" type="search" placeholder="동 · 역 · 건물 이름으로 찾기" aria-label="주소 검색"><button type="submit" class="opt">찾기</button>
+          <form class="fw-search" id="fwSearch" role="search"><input id="fwQ" type="search" placeholder="동, 역, 건물 이름으로 찾기" aria-label="주소 검색"><button type="submit" class="opt">찾기</button>
             <ul class="fw-results" id="fwResults" hidden></ul></form>
         </div>
         <p class="fw-help"><span id="fwHelp"></span> <b id="fwLive" aria-live="polite"></b></p>
       </section>
-      <figure class="mk-map fw-map" aria-label="조사 지도. 도구를 골라 점 · 선 · 면을 그립니다." role="region"><div id="fwLeaf" class="fw-leaf"></div></figure>
+      <figure class="mk-map fw-map" aria-label="조사 지도. 도구를 골라 점, 선, 면을 그립니다." role="region"><div id="fwLeaf" class="fw-leaf"></div></figure>
       <div class="fw-below">
         <section class="mk-panel fw-listbox" aria-label="내 표시 목록">
           <h2>내 표시 <small id="fwSum"></small></h2>
@@ -472,7 +472,7 @@ export async function main() {
             <button type="button" class="share-btn" id="fwShare">공유</button>
           </div>
           <p class="mk-note" id="fwSaved"></p>
-          <p class="mk-note">표시는 <b>이 브라우저에만</b> 저장되고 어디에도 보내지 않습니다. 다른 기기에서 이어 하려면 GeoJSON으로 내보내 옮기세요. 「공유」는 지금 보는 지도 위치만 건네고, 그린 표시는 건네지 않습니다. 이름 · 학번 같은 개인 정보나 집 위치는 적지 마세요.</p>
+          <p class="mk-note">표시는 <b>이 브라우저에만</b> 저장되고 어디에도 보내지 않습니다. 다른 기기에서 이어 하려면 GeoJSON으로 내보내 옮기세요. 「공유」는 지금 보는 지도 위치만 건네고, 그린 표시는 건네지 않습니다. 이름이나 학번 같은 개인 정보나 집 위치는 적지 마세요.</p>
         </section>
         <section class="mk-panel fw-edit" id="fwEdit" aria-live="polite"></section>
       </div>
@@ -481,14 +481,14 @@ export async function main() {
       <section class="mk-panel">
         <h2>생각해 볼 것</h2>
         <ol class="mk-steps">
-          <li>학교에서 가장 가까운 버스 정류장까지 선을 그어 보세요. 지도 위 직선 거리와 실제로 걷는 길의 길이는 얼마나 다른가요? 차이가 큰 까닭은 무엇일까요?</li>
+          <li>학교에서 가장 가까운 버스 정류장까지 선을 그어 보세요. 지도 위 직선 거리와 실제로 걷는 길의 길이는 얼마나 다른가요? 차이가 큰 이유는 무엇일까요?</li>
           <li>동네 공원이나 운동장을 면으로 그려 넓이를 재 보세요. 같은 넓이라도 이용하는 사람 수가 다르면 「충분하다」는 판단이 어떻게 달라질까요?</li>
           <li>「문제점」 표시들이 한곳에 모여 있나요, 흩어져 있나요? 모여 있다면 그 자리에 어떤 공통점(도로, 경사, 시설)이 있을까요?</li>
           <li>내 지도는 무엇을 보여 주고 무엇을 빠뜨렸을까요? 같은 동네를 다른 사람이 그리면 어떻게 다를지 견주어 보세요.</li>
         </ol>
       </section>
     </div>`;
-  $('#mkSource').innerHTML = `<p><b>바탕 지도</b> 어두운 지도 · 밝은 지도 — © OpenStreetMap 기여자(ODbL, 어두운 지도는 같은 그림의 색을 뒤집은 것). 위성 — Esri World Imagery(Esri, Maxar, Earthstar Geographics). 주소 검색 — OpenStreetMap Nominatim(검색어는 Nominatim 서버로 보내집니다. 단추를 누를 때만 묻습니다).</p>
+  $('#mkSource').innerHTML = `<p><b>바탕 지도</b> 어두운 지도와 밝은 지도: © OpenStreetMap 기여자(ODbL, 어두운 지도는 같은 그림의 색을 뒤집은 것). 위성: Esri World Imagery(Esri, Maxar, Earthstar Geographics). 주소 검색: OpenStreetMap Nominatim(검색어는 Nominatim 서버로 보내집니다. 단추를 누를 때만 묻습니다).</p>
     <p><b>계산</b> 길이는 이웃한 두 점 사이를 하버사인 식(지구 반지름 6,371km)으로 잰 대원 거리를 더한 값입니다. 넓이는 지구를 공(반지름 6,378,137m)으로 보고 꼭짓점 사이 경도 차와 위도의 사인 값으로 계산한 구면 다각형 넓이입니다. 지도 화면의 픽셀로 재지 않으므로 축척이나 위도가 달라도 값이 같습니다.</p>
     <p><b>한계</b> 지구는 완전한 공이 아니어서 측지 측량 값과 0.5% 안팎 다를 수 있고, 높낮이(비탈)는 넣지 않았습니다. 선의 길이는 그린 꼭짓점을 곧게 이은 값이라, 굽은 길은 점을 촘촘히 찍을수록 실제에 가깝습니다. 위성 사진은 찍은 때가 곳마다 달라 지금 모습과 다를 수 있습니다.</p>`;
 
@@ -644,14 +644,14 @@ export async function main() {
       const before = st.feats.length;
       const n = fromGeoJSON(JSON.parse(txt), true);
       save(); drawAll(); renderList();
-      $('#fwSaved').textContent = n ? `표시 ${n}개를 불러왔습니다.` : '불러올 수 있는 점 · 선 · 면이 없습니다.';
+      $('#fwSaved').textContent = n ? `표시 ${n}개를 불러왔습니다.` : '불러올 수 있는 점, 선, 면이 없습니다.';
       if (n) map.fitBounds(L.latLngBounds(st.feats.slice(before).flatMap((f) => f.ll)), { padding: [40, 40], maxZoom: 17 });
     }).catch(() => { $('#fwSaved').textContent = 'GeoJSON 파일을 읽지 못했습니다.'; });
     e.target.value = '';
   });
   $('#fwSearch').addEventListener('submit', (e) => { e.preventDefault(); search($('#fwQ').value); });
   document.addEventListener('click', (e) => { if (!e.target.closest('#fwSearch')) $('#fwResults').hidden = true; });
-  shareButton($('#fwShare'), () => location.href, () => `${BASES[st.base].name} · 지금 보는 위치(그린 표시는 함께 가지 않습니다)`);
+  shareButton($('#fwShare'), () => location.href, () => `${BASES[st.base].name}, 지금 보는 위치(그린 표시는 함께 가지 않습니다)`);
   document.body.dataset.ready = 'true';
 }
 main().catch((e) => { console.error(e); $('#mkBody').innerHTML = '<p class="mk-wait">지도를 불러오지 못했습니다. 새로고침해 주세요.</p>'; });

@@ -68,7 +68,7 @@ test('학기 폴더(2026-1학기 통사C/학습지/…)를 공개하고, 최근 
   // NFD(맥·GitHub 웹 업로드) 이름도 같은 학기로 인식
   assert.ok(isSemester(s2.normalize('NFD')));
   assert.equal(typeOf(`${s2}/학습지/세계화.pdf`), '학습지'); assert.equal(typeOf('학습지/예전자료.pdf'), '학습지'); assert.equal(typeOf(s2), '');
-  assert.equal(placeOf(`${s2}/학습지/세계화.pdf`), `${s2} · 학습지`);
+  assert.equal(placeOf(`${s2}/학습지/세계화.pdf`), `${s2} › 학습지`);
   // 첫 화면: 최근 학기 → 이전 학기 → 예전 종류 폴더
   assert.deepEqual(selectItems(index, '').map(i => i.path), [s2, s1, '학습지']);
   // 학기 안: 학습지 · PPT · 참고자료 순

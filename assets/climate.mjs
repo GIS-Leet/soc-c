@@ -1,8 +1,8 @@
 // 기후 그래프(climate.html) — 관측소 평년값으로 기후 그래프를 그리고, 쾨펜 기호를 왜 그렇게 정했는지 보여 준다.
 // 자료: data/climate/stations.json (scripts/build-climate-data.mjs) · 바탕 지도: data/climate/basemap.json (scripts/build-climate-map.mjs)
 // 고른 조건은 모두 주소(?c=…&v=…)에 담겨, 주소 하나로 같은 화면을 다시 연다.
-import { classify, NAMES, GROUPS } from './climate-koppen.mjs?v=d1b47990';
-import { climograph, compareLines, hythergraph, sharedScale, legendMark, marker, MONTHS, view } from './climate-chart.mjs?v=0feaf1f0';
+import { classify, NAMES, GROUPS } from './climate-koppen.mjs?v=39d757b9';
+import { climograph, compareLines, hythergraph, sharedScale, legendMark, marker, MONTHS, view } from './climate-chart.mjs?v=4d0e53b9';
 import { openShare, SHARE_ICON } from './share-link.mjs?v=53919a56';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -32,7 +32,7 @@ const SETS = [
   },
   {
     id: 'itcz', view: 'world', names: ['아비장', '바마코', '니아메', '타만라세트', '알제'],
-    q: '아프리카 서쪽을 남에서 북으로 — 비 오는 달이 어떻게 줄어들까?',
+    q: '아프리카 서쪽을 남에서 북으로 가면 비 오는 달이 어떻게 줄어들까?',
     look: '비가 오는 달의 수와 그 시기',
     why: () => '비를 몰고 다니는 적도 수렴대는 해를 따라 북반구 여름에 북쪽으로 올라왔다가 내려갑니다. 적도에서 멀수록 수렴대가 머무는 기간이 짧아 우기가 짧아지고, 수렴대가 닿지 않는 사하라는 사막입니다. 지중해 쪽 알제는 거꾸로 겨울에 비가 옵니다.',
     sim: { href: 'climate_itcz.html?lat=13&month=8', text: '적도 수렴대 실험에서 북위 13°의 8월 보기' },
@@ -44,24 +44,24 @@ const SETS = [
     why: (S) => {
       const a = S('다르에스살람'), b = S('나이로비');
       const dh = b.elev - a.elev, dt = a.MAT - b.MAT;
-      return `높이 올라갈수록 공기가 엷어져 기온이 낮아집니다. 다르에스살람(해발 ${fmt(a.elev)}m)과 나이로비(${fmt(b.elev)}m)는 높이가 ${fmt(dh)}m, 연평균 기온은 ${fmt(dt)}℃ 차이 납니다 — 100m 오를 때마다 약 ${fmt((dt / dh) * 100)}℃씩 낮아진 셈입니다. 그래서 적도 가까운 고원 도시는 1년 내내 봄 같은 날씨입니다.`;
+      return `높이 올라갈수록 공기가 엷어져 기온이 낮아집니다. 다르에스살람(해발 ${fmt(a.elev)}m)과 나이로비(${fmt(b.elev)}m)는 높이가 ${fmt(dh)}m, 연평균 기온은 ${fmt(dt)}℃ 차이 납니다. 100m 오를 때마다 약 ${fmt((dt / dh) * 100)}℃씩 낮아진 셈입니다. 그래서 적도 가까운 고원 도시는 1년 내내 봄 같은 날씨입니다.`;
     },
   },
   {
     id: 'flip', view: 'world', names: ['도쿄', '시드니', '부에노스아이레스'], south: true,
-    q: '셋 다 온난 습윤 기후(Cfa)인데, 그래프가 뒤집힌 것처럼 보이는 까닭은?',
+    q: '셋 다 온난 습윤 기후(Cfa)인데, 그래프가 뒤집힌 것처럼 보이는 이유는?',
     look: '가장 따뜻한 달이 몇 월인지',
     why: () => '남반구는 1월이 여름입니다. 「남반구 계절 맞추기」를 켜면 남반구 자료를 6개월 밀어 같은 계절끼리 겹쳐 보여 줍니다. 계절을 맞추면 세 곳의 모양이 닮았다는 것이 드러납니다.',
   },
   {
     id: 'desert', view: 'world', names: ['리야드', '리마', '투루판'],
-    q: '세 곳 모두 비가 거의 없다 — 그런데 까닭은 저마다 다르다',
+    q: '세 곳 모두 비가 거의 없는데, 이유는 저마다 다르다',
     look: '위도, 바다와의 거리, 연평균 기온',
     why: () => '리야드는 아열대 고기압이 1년 내내 공기를 내리눌러 구름이 생기지 못합니다. 리마는 앞바다를 흐르는 찬 해류가 바닥 공기를 식혀 비구름이 자라지 못합니다. 투루판은 바다에서 수천 km 떨어진 데다 높은 산에 둘러싸인 분지라 수증기가 닿지 않습니다.',
   },
   {
     id: 'korea-ns', view: 'korea', names: ['서귀포', '부산', '서울', '중강진'],
-    q: '한반도를 남에서 북으로 — 겨울과 여름 중 어느 쪽 차이가 클까?',
+    q: '한반도를 남에서 북으로 가면 겨울과 여름 중 어느 쪽 차이가 클까?',
     look: '1월 기온과 8월 기온',
     why: (S) => {
       const a = S('서귀포'), b = S('중강진');
@@ -77,7 +77,7 @@ const SETS = [
   {
     id: 'ulleung', view: 'korea', names: ['서울', '울릉도'],
     q: '서울의 겨울은 메마른데, 울릉도는 왜 겨울에도 강수량이 많을까?',
-    look: '12월 · 1월 강수량',
+    look: '12월과 1월 강수량',
     why: (S) => `겨울 북서 계절풍은 대륙에서 나올 때는 메말라 있지만, 따뜻한 동해를 건너며 수증기를 머금습니다. 이 바람이 울릉도에 부딪혀 눈을 뿌립니다. 1월 강수량은 서울 ${fmt(S('서울').p[0])}mm, 울릉도 ${fmt(S('울릉도').p[0])}mm입니다.`,
   },
 ];
@@ -313,9 +313,9 @@ function mapEvents() {
     const sel = state.sel.includes(st.id);
     if (state.hide && sel) return tip.show(e, ['이름을 가린 곳'], fig);
     tip.show(e, [
-      `${st.name} · ${st.country}`,
+      `${st.name}, ${st.country}`,
       `${st.k.code} ${NAMES[st.k.code]}`,
-      `연평균 ${fmt(st.MAT)}℃ · 연강수량 ${fmt(st.MAP)}mm`,
+      `연평균 ${fmt(st.MAT)}℃, 연강수량 ${fmt(st.MAP)}mm`,
       sel ? '누르면 뺍니다' : '누르면 고릅니다',
     ], fig);
   }
@@ -372,7 +372,7 @@ function drawLegend() {
     <button type="button" class="lg-chip g-${g}" data-g="${g}" aria-pressed="${state.group === g}">
       <svg viewBox="-7 -7 14 14" aria-hidden="true">${GLYPH[g]}</svg>
       <b>${g}</b> ${GROUPS[g].name} <small>${count[g]}</small>
-    </button>`).join('') + `<span class="lg-note">관측소 ${list.length}곳 · ${state.cd}℃ 기준</span>`;
+    </button>`).join('') + `<span class="lg-note">관측소 ${list.length}곳, ${state.cd}℃ 기준</span>`;
 }
 
 // ── 찾기 ──
@@ -438,11 +438,11 @@ function searchEvents() {
 // ── 질문 목록 ──
 function drawSets() {
   const sets = SETS.filter((s) => s.view === state.view);
-  $('#sets').innerHTML = `<h2 class="clim-h">질문으로 고르기</h2><ol class="sets">${sets.map((s) => `
+  $('#sets').innerHTML = `<h2 class="clim-h">질문으로 고르기</h2><ul class="sets">${sets.map((s) => `
       <li><button type="button" class="set${state.set === s.id ? ' is-on' : ''}" data-set="${s.id}" aria-pressed="${state.set === s.id}">
-        <span class="set__q">${esc(s.q)}</span><span class="set__who">${s.names.map(esc).join(' · ')}</span></button></li>`).join('')}
-      <li><button type="button" class="set set--quiz" data-quiz="1"><span class="set__q">아무 곳이나 네 곳 — 이름을 가리고 기후 맞히기</span><span class="set__who">누를 때마다 새로 뽑습니다</span></button></li>
-    </ol>`;
+        <span class="set__q">${esc(s.q)}</span><span class="set__who">${s.names.map(esc).join(', ')}</span></button></li>`).join('')}
+      <li><button type="button" class="set set--quiz" data-quiz="1"><span class="set__q">아무 곳이나 네 곳의 이름을 가리고 기후 맞히기</span><span class="set__who">누를 때마다 새로 뽑습니다</span></button></li>
+    </ul>`;
 }
 function useSet(id) {
   const s = SETS.find((x) => x.id === id);
@@ -479,7 +479,7 @@ function drawFocus() {
   el.hidden = false;
   el.innerHTML = `<p class="focus__q">${esc(s.q)}</p>
     <p class="focus__look"><span>볼 것</span>${esc(s.look)}</p>
-    <details class="focus__why"><summary>까닭 보기</summary><p>${esc(s.why(S))}</p></details>
+    <details class="focus__why"><summary>이유 보기</summary><p>${esc(s.why(S))}</p></details>
     ${s.sim ? `<a class="focus__sim" href="${s.sim.href}">${esc(s.sim.text)}</a>` : ''}`;
 }
 
@@ -493,23 +493,23 @@ function card(st, scale) {
   const vi = (arr, val) => arr.indexOf(val);
   const hot = vi(v.t, Math.max(...v.t)), wet = vi(v.p, Math.max(...v.p));
   const sims = [];
-  if (Math.abs(st.lat) <= 30) sims.push(`<a href="climate_itcz.html?lat=${Math.round(st.lat)}">적도 수렴대 실험 · 위도 ${latTxt(Math.round(st.lat))}</a>`);
-  sims.push(`<a href="climate_3d.html?lat=${Math.round(st.lat * 2) / 2}">공전과 계절 실험 · 위도 ${latTxt(Math.round(st.lat * 2) / 2)}</a>`);
+  if (Math.abs(st.lat) <= 30) sims.push(`<a href="climate_itcz.html?lat=${Math.round(st.lat)}">적도 수렴대 실험, 위도 ${latTxt(Math.round(st.lat))}</a>`);
+  sims.push(`<a href="climate_3d.html?lat=${Math.round(st.lat * 2) / 2}">공전과 계절 실험, 위도 ${latTxt(Math.round(st.lat * 2) / 2)}</a>`);
   const src = st.src.startsWith('wmo') ? 'WMO 평년값' : 'Meteostat 평년값';
-  const approx = st.src.endsWith('*') ? ' · 평균 기온은 (최고+최저)÷2' : '';
+  const approx = st.src.endsWith('*') ? ', 평균 기온은 (최고+최저)÷2' : '';
   const no = `<span class="cc-no s${slot + 1}"><svg viewBox="-7 -7 14 14" aria-hidden="true">${marker(slot, 0, 0)}</svg>${slot + 1}</span>`;
   const head = hidden
     ? `<div class="cc-id">${no}<div><h3>이름을 가린 곳</h3><p>위도와 높이도 가렸습니다</p></div></div>
        <button type="button" class="cc-reveal btn-sub" data-reveal="${st.id}">정답 보기</button>`
-    : `<div class="cc-id">${no}<div><h3>${esc(st.name)}</h3><p>${esc(st.country)} · ${latTxt(st.lat)} ${lonTxt(st.lon)}${st.elev != null ? ` · 해발 ${fmt(st.elev)}m` : ''}</p></div></div>
+    : `<div class="cc-id">${no}<div><h3>${esc(st.name)}</h3><p>${esc(st.country)}, ${latTxt(st.lat)} ${lonTxt(st.lon)}${st.elev != null ? `, 해발 ${fmt(st.elev)}m` : ''}</p></div></div>
        <div class="cc-code g-${k.group}"><b>${k.code}</b><span>${NAMES[k.code]}</span></div>`;
   const nums = `<dl class="cc-nums">
       <div><dt>연평균 기온</dt><dd>${fmt(S.MAT)}<small>℃</small></dd></div>
       <div><dt>연교차</dt><dd>${fmt(S.range)}<small>℃</small></dd></div>
       <div><dt>연강수량</dt><dd>${fmt(S.MAP)}<small>mm</small></dd></div>
-      <div><dt>가장 더운 달 · 비 많은 달</dt><dd class="cc-mo">${mon(hot)} · ${mon(wet)}</dd></div></dl>`;
+      <div><dt>가장 더운 달, 비 많은 달</dt><dd class="cc-mo">${mon(hot)}, ${mon(wet)}</dd></div></dl>`;
   const why = hidden ? '' : `<ol class="cc-why">${k.steps.map((s) => `<li><span class="why-r">${esc(s.result)}</span><span class="why-t">${esc(s.text)}${s.detail ? `<small>${esc(s.detail)}</small>` : ''}</span></li>`).join('')}</ol>
-      ${k.near.length ? `<p class="cc-near">${k.near.map(esc).join(' · ')}</p>` : ''}`;
+      ${k.near.length ? `<p class="cc-near">${k.near.map(esc).join(', ')}</p>` : ''}`;
   const table = `<table class="dtable cc-table"><caption class="st-sr-only">${hidden ? '가린 곳' : esc(st.name)}의 월별 평년값</caption>
       <thead><tr><th scope="col">월</th>${v.order.map((m) => `<th scope="col">${m + 1}</th>`).join('')}<th scope="col">연</th></tr></thead>
       <tbody><tr><th scope="row">기온 ℃</th>${v.t.map((x) => `<td>${fmt(x)}</td>`).join('')}<td>${fmt(S.MAT)}</td></tr>
@@ -521,7 +521,7 @@ function card(st, scale) {
     <div class="cg-wrap">${climograph(st, scale, { south: state.south, hidden })}
       <p class="cg-key"><span class="key-t"></span>기온${st.tx ? ' <span class="key-band"></span>최고·최저' : ''} <span class="key-p"></span>강수량</p></div>
     ${why}
-    <details class="cc-data"><summary>월별 값${hidden ? '' : ` · ${src}${approx}`}</summary><div class="cc-table-wrap">${table}</div></details>
+    <details class="cc-data"><summary>월별 값${hidden ? '' : `, ${src}${approx}`}</summary><div class="cc-table-wrap">${table}</div></details>
     ${hidden ? '' : `<nav class="cc-sims" aria-label="이 위도로 시뮬레이터 열기">${sims.join('')}</nav>`}
   </article>`;
 }
@@ -530,7 +530,7 @@ function drawCards() {
   const host = $('#cards');
   $('#pickedCount').textContent = `${list.length} / ${MAX}곳`;
   if (!list.length) {
-    host.innerHTML = '<p class="clim-empty">지도의 점을 누르거나 위에서 찾아 고르세요. 고른 곳마다 기후 그래프와 기후 기호를 정한 까닭이 나옵니다.</p>';
+    host.innerHTML = '<p class="clim-empty">지도의 점을 누르거나 위에서 찾아 고르세요. 고른 곳마다 기후 그래프와 기후 기호를 정한 이유가 나옵니다.</p>';
     return;
   }
   const scale = sharedScale(list);
@@ -553,7 +553,7 @@ function drawCompare() {
       <figure class="cg-wrap"><figcaption>${cum ? '누적 강수량' : '월강수량'}
         <span class="st-segmented cmp-seg"><button type="button" class="st-segmented__item${cum ? '' : ' is-on'}" data-cum="0">달마다</button><button type="button" class="st-segmented__item${cum ? ' is-on' : ''}" data-cum="1">쌓아서</button></span></figcaption>
         ${compareLines(L, 'p', { ...opt, cumulative: cum })}</figure>
-      <figure class="cg-wrap cmp-hy"><figcaption>기온–강수량 고리 <small>열두 달을 이은 모양 — 가로로 길면 계절에 따라 비가 크게 달라지고, 세로로 길면 연교차가 큽니다</small></figcaption>${hythergraph(L, opt)}</figure>
+      <figure class="cg-wrap cmp-hy"><figcaption>기온–강수량 고리 <small>열두 달을 이은 모양입니다. 가로로 길면 계절에 따라 비가 크게 달라지고, 세로로 길면 연교차가 큽니다</small></figcaption>${hythergraph(L, opt)}</figure>
     </div>`;
 }
 
@@ -569,7 +569,7 @@ function rows() {
     out.push([...base, '강수량(mm)', ...s.p, r1(s.MAP)]);
   }
   out.push([]);
-  out.push(['출처: WMO 기후 평년값 1991–2020(각국 기상청 제출, NOAA NCEI 보관) · 일부 Meteostat 평년값 1991–2020 · 정리 Leet\'s Geographia']);
+  out.push(['출처: WMO 기후 평년값 1991–2020(각국 기상청 제출, NOAA NCEI 보관), 일부 Meteostat 평년값 1991–2020, 정리 Leet\'s Geographia']);
   return out;
 }
 function download() {
@@ -640,7 +640,7 @@ function controls() {
   $('#optSouth').addEventListener('click', () => { state.south = !state.south; render(); });
   $('#share').innerHTML = SHARE_ICON + '공유';
   $('#share').addEventListener('click', () => {
-    const names = state.hide ? `${state.sel.length}곳(이름 가림)` : state.sel.map((id) => BY.get(id).name).join(' · ');
+    const names = state.hide ? `${state.sel.length}곳(이름 가림)` : state.sel.map((id) => BY.get(id).name).join(', ');
     openShare(toUrl(), names ? `고른 곳: ${names}` : '');
   });
   $('#csv').addEventListener('click', download);

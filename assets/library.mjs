@@ -1,5 +1,5 @@
 // 자료실 폴더·검색·필터 화면 — 카드 격자. 외부 데이터(이름·경로)는 textContent 로만 넣고, 아이콘은 고정 문자열만 쓴다.
-import {loadIndex,refreshIndex,parsePath,selectItems,fileURL,typeOf,placeOf,countFiles,isSemester,TYPE_FOLDERS} from './materials.mjs?v=d0a57138';
+import {loadIndex,refreshIndex,parsePath,selectItems,fileURL,typeOf,placeOf,countFiles,isSemester,TYPE_FOLDERS} from './materials.mjs?v=0ca85cda';
 import {recordDownload} from './download-stats.mjs?v=b5ce8ce6';
 const listing=document.getElementById('listing');
 const crumbs=document.getElementById('crumbs');
@@ -86,7 +86,7 @@ function render() {
   listing.append(list);
   if(!items.length) listing.append(node('p',search.value || category.value ? '일치하는 자료가 없습니다. 검색어나 종류를 바꿔 보세요.' : '아직 공개된 자료가 없습니다.','state'));
   const updated=new Date(snapshot.index.generatedAt);
-  status.textContent=`${items.length}개 항목${Number.isNaN(updated.getTime())?'':` · 목록 갱신 ${updated.toLocaleDateString('ko-KR')}`}${snapshot.stale?' · 연결할 수 없어 저장된 목록을 표시합니다.':''}`;
+  status.textContent=`${items.length}개 항목${Number.isNaN(updated.getTime())?'':`, 목록 갱신 ${updated.toLocaleDateString('ko-KR')}`}${snapshot.stale?', 연결할 수 없어 저장된 목록을 표시합니다.':''}`;
 }
 async function refresh() {
   status.textContent='자료 목록을 불러오는 중…';

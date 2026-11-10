@@ -359,8 +359,8 @@ def main():
         out.append(rec)
 
     meta = {
-        'religion': 'CIA World Factbook(퍼블릭 도메인) — factbook/factbook.json 커밋 783ed27f(2026-01-22 자료 갱신), 받은 날 2026-10-20',
-        'koppen': 'Beck et al. (2023) 쾨펜-가이거 기후 구분 1991–2020, 0.1° 격자, CC BY 4.0 — figshare 21789074, 받은 날 2026-10-20',
+        'religion': 'CIA World Factbook(퍼블릭 도메인): factbook/factbook.json 커밋 783ed27f(2026-01-22 자료 갱신), 받은 날 2026-10-20',
+        'koppen': 'Beck et al. (2023) 쾨펜-가이거 기후 구분 1991–2020, 0.1° 격자, CC BY 4.0: figshare 21789074, 받은 날 2026-10-20',
         'shapes': 'Natural Earth 1:50m Admin 0 – Countries(퍼블릭 도메인)',
         'names': '나라 이름: data/stats/latest.json(세계은행 부호), 없으면 Natural Earth NAME_KO',
         'built': '2026-10-20',

@@ -1,4 +1,4 @@
-import { curriculum } from "./sim-curriculum.mjs?v=6025bf3a";
+import { curriculum } from "./sim-curriculum.mjs?v=040eea65";
 import { fitCanvas, line, text } from "./sim-canvas.mjs?v=32f4bd43";
 // Observation tools only. No notebook, record collection or storage writes.
 const $ = (id) => document.getElementById(id);
@@ -45,10 +45,10 @@ function init() {
   if (model.profile) {
     const section = create("section", undefined, "profile-lab");
     section.innerHTML =
-      '<div class="panel-heading"><h2>중앙 기준선의 표면 단면</h2><span>모형 단위</span></div><canvas id="processProfile" role="img" aria-label="현재 단계와 첫 단계의 중앙 단면 비교"></canvas><p>실선: 현재 단계 · 점선: 첫 단계. 변형 전 기준 위치에 대응하는 표면 높이입니다. 축척과 실제 형성 시간은 재현하지 않습니다.</p><details><summary>단면 수치 표</summary><div class="comparison-scroll"><table id="profileData"></table></div></details>';
+      '<div class="panel-heading"><h2>중앙 기준선의 표면 단면</h2><span>모형 단위</span></div><canvas id="processProfile" role="img" aria-label="현재 단계와 첫 단계의 중앙 단면 비교"></canvas><p>실선은 현재 단계, 점선은 첫 단계입니다. 변형 전 기준 위치에 대응하는 표면 높이입니다. 축척과 실제 형성 시간은 재현하지 않습니다.</p><details><summary>단면 수치 표</summary><div class="comparison-scroll"><table id="profileData"></table></div></details>';
     if (document.body.dataset.lab === "world_landforms")
       section.querySelector("p").textContent =
-        "실선: 현재 단계 · 점선: 첫 단계. 중앙 기준선의 지표·암석 상단 높이입니다. 수면과 해식 노치의 안쪽 벽은 이 높이 곡선에 포함하지 않습니다.";
+        "실선은 현재 단계, 점선은 첫 단계입니다. 중앙 기준선의 지표·암석 상단 높이입니다. 수면과 해식 노치의 안쪽 벽은 이 높이 곡선에 포함하지 않습니다.";
     document.querySelector(".lab-visual").append(section);
     const render = fitCanvas($("processProfile"), (ctx, w, h) => {
       const style = getComputedStyle(document.documentElement),

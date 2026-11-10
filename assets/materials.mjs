@@ -12,10 +12,10 @@ export function typeOf(path) {
   const t = isSemester(segs[0]) ? segs[1] : segs[0];
   return TYPE_FOLDERS.includes(t) ? t : '';
 }
-/// 학생에게 보여 줄 위치 — 「2026-2학기 통사2C · 학습지」
+/// 학생에게 보여 줄 위치 — 「2026-2학기 통사2C › 학습지」
 export function placeOf(path) {
   const segs = nfc(path).split('/').slice(0, -1);
-  return segs.join(' · ');
+  return segs.join(' › ');
 }
 const KEY = 'geo-materials-index-v1';
 export const fileURL = path => 'https://gis-leet.github.io/soc-c-materials/' + path.split('/').map(encodeURIComponent).join('/');

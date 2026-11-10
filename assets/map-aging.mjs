@@ -1,15 +1,15 @@
 // 시·군·구별 고령화와 인구 감소 — 시·군·구의 고령 인구 비율과 인구 증가율을 따로, 또 겹쳐서 본다(단계 구분도 · 이변량 중첩).
 // 자료: data/maps/aging/aging.json (scripts/build-map-aging.mjs, 국가데이터처 KOSIS). 「겹쳐 보기」는 학생이 정한 두 기준으로
 // 시·군·구를 네 무리로 나눈다: 고령 · 감소 / 고령 · 증가 / 젊음 · 감소 / 젊음 · 증가.
-import { $, $$, esc, fmt, tips, quantileClasses, divergingClasses, SEQ, DIV, legendBar, params, setParams, shareButton, initPage } from './map-kit.mjs?v=affb9c7a';
+import { $, $$, esc, fmt, tips, quantileClasses, divergingClasses, SEQ, DIV, legendBar, params, setParams, shareButton, initPage } from './map-kit.mjs?v=da9cb168';
 
 const VIEWS = { aged: '고령 인구 비율', growth: '인구 증가율', both: '겹쳐 보기' };
 // 네 무리 — 색은 기준이 있는 값의 색(주황 = 늙고 줄어드는 쪽, 파랑 = 젊고 느는 쪽), 진하기는 두 기준을 모두 넘었는지
 const GROUPS = [
-  { id: 'ad', name: '고령 · 감소', color: '--kr-n2', mark: '●' },
-  { id: 'ag', name: '고령 · 증가', color: '--kr-n1', mark: '▲' },
-  { id: 'yd', name: '젊음 · 감소', color: '--kr-p1', mark: '■' },
-  { id: 'yg', name: '젊음 · 증가', color: '--kr-p2', mark: '◆' },
+  { id: 'ad', name: '고령이고 감소', color: '--kr-n2', mark: '●' },
+  { id: 'ag', name: '고령이고 증가', color: '--kr-n1', mark: '▲' },
+  { id: 'yd', name: '젊고 감소', color: '--kr-p1', mark: '■' },
+  { id: 'yg', name: '젊고 증가', color: '--kr-p2', mark: '◆' },
 ];
 const st = { v: 'both', at: 30, gt: 0, sel: null };
 let D;
@@ -58,7 +58,7 @@ function scatter() {
   g += `<text class="cg-unit" x="${W - r}" y="${H - 4}" text-anchor="end">고령 인구 비율 →</text><text class="cg-unit" x="${l}" y="${t - 2}">↑ 인구 증가율(%)</text>`;
   for (const f of fs) {
     const grp = GROUPS.find((x) => x.id === groupOf(f));
-    g += `<circle class="ag-dot${st.sel === f.key ? ' is-sel' : ''}" cx="${X(f.aged).toFixed(1)}" cy="${Y(f.growth).toFixed(1)}" r="${st.sel === f.key ? 6 : 3.6}" style="fill:var(${grp.color})" data-key="${esc(f.key)}" data-tip="${esc(`${label(f)}|고령 ${fmt(f.aged, 1)}% · 증가율 ${(f.growth > 0 ? '+' : '') + fmt(f.growth, 2)}%`)}"/>`;
+    g += `<circle class="ag-dot${st.sel === f.key ? ' is-sel' : ''}" cx="${X(f.aged).toFixed(1)}" cy="${Y(f.growth).toFixed(1)}" r="${st.sel === f.key ? 6 : 3.6}" style="fill:var(${grp.color})" data-key="${esc(f.key)}" data-tip="${esc(`${label(f)}|고령 ${fmt(f.aged, 1)}%, 증가율 ${(f.growth > 0 ? '+' : '') + fmt(f.growth, 2)}%`)}"/>`;
   }
   return `<svg class="mk-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="고령 인구 비율과 인구 증가율의 흩어짐 그림">${g}</svg>`;
 }
@@ -79,7 +79,7 @@ function say() {
   const dec = D.features.filter((f) => f.growth != null && f.growth < 0).length;
   const ad = D.features.filter((f) => groupOf(f) === 'ad').length;
   return `<p>시·군·구 ${n}곳 가운데 <b>${super20}곳</b>이 65세 이상이 20%를 넘는 초고령 지역이고, <b>${over40}곳</b>은 40%를 넘습니다(${esc(D.meta.aged.when)}).</p>
-    <p>2025년 한 해 동안 인구가 줄어든 곳은 <b>${dec}곳</b>입니다. 지금 기준(고령 ${st.at}% 이상 · 증가율 ${st.gt}% 미만)으로 「고령 · 감소」에 드는 곳은 <b>${ad}곳</b>입니다.</p>`;
+    <p>2025년 한 해 동안 인구가 줄어든 곳은 <b>${dec}곳</b>입니다. 지금 기준(고령 ${st.at}% 이상, 증가율 ${st.gt}% 미만)으로 「고령이고 감소」에 드는 곳은 <b>${ad}곳</b>입니다.</p>`;
 }
 
 function draw() {
@@ -93,7 +93,7 @@ function draw() {
   $('#oGt').textContent = `${st.gt > 0 ? '+' : ''}${st.gt}%`;
   const f = D.features.find((x) => x.key === st.sel);
   $('#agPick').innerHTML = f
-    ? `<b>${esc(label(f))}</b> — 고령 인구 비율 ${fmt(f.aged, 1)}%, 인구 ${fmt(f.pop, 0, { man: true })}명, 2025년 인구 증가율 ${f.growth == null ? '—' : (f.growth > 0 ? '+' : '') + fmt(f.growth, 2) + '%'}`
+    ? `<b>${esc(label(f))}</b>: 고령 인구 비율 ${fmt(f.aged, 1)}%, 인구 ${fmt(f.pop, 0, { man: true })}명, 2025년 인구 증가율 ${f.growth == null ? '—' : (f.growth > 0 ? '+' : '') + fmt(f.growth, 2) + '%'}`
     : '지도나 그림의 한 곳을 누르면 여기에 그 곳의 값이 나옵니다.';
   setParams({ v: st.v !== 'both' ? st.v : null, at: st.at !== 30 ? st.at : null, gt: st.gt !== 0 ? st.gt : null, s: st.sel });
 }
@@ -111,8 +111,8 @@ async function main() {
       <aside class="mk-panel" aria-label="보기와 기준">
         <div class="st-segmented" id="agView" role="tablist" aria-label="보기">${Object.entries(VIEWS).map(([k, v]) => `<button type="button" class="st-segmented__item" data-v="${k}" role="tab">${v}</button>`).join('')}</div>
         <div id="agTh" class="ag-th-box">
-          <div class="mk-field"><label for="at"><span>「고령」으로 볼 기준 — 65세 이상 비율</span><output id="oAt"></output></label><input type="range" id="at" min="15" max="45" step="1"></div>
-          <div class="mk-field"><label for="gt"><span>「감소」로 볼 기준 — 한 해 인구 증가율</span><output id="oGt"></output></label><input type="range" id="gt" min="-3" max="2" step="0.5"></div>
+          <div class="mk-field"><label for="at"><span>「고령」으로 볼 기준(65세 이상 비율)</span><output id="oAt"></output></label><input type="range" id="at" min="15" max="45" step="1"></div>
+          <div class="mk-field"><label for="gt"><span>「감소」로 볼 기준(한 해 인구 증가율)</span><output id="oGt"></output></label><input type="range" id="gt" min="-3" max="2" step="0.5"></div>
         </div>
         <div class="mk-why" id="agSay"></div>
         <p class="mk-note" id="agPick"></p>
@@ -129,15 +129,15 @@ async function main() {
     <section class="mk-panel ag-think">
       <h2>생각해 볼 것</h2>
       <ol class="mk-steps">
-        <li>고령 인구 비율이 높은 곳은 지도에서 어디에 모여 있나요? 산지 · 해안 · 대도시와 견주어 보세요.</li>
+        <li>고령 인구 비율이 높은 곳은 지도에서 어디에 모여 있나요? 산지, 해안, 대도시와 견주어 보세요.</li>
         <li>젊은 사람들이 떠나면 남은 인구는 어떻게 바뀌고, 태어나는 아이 수는 어떻게 될까요? 고령화와 인구 감소가 서로를 부추기는 고리를 그려 보세요.</li>
-        <li>「고령 · 증가」에 드는 곳도 있습니다. 나이 든 사람이 많은데도 인구가 늘어난 까닭은 무엇일까요? 그 곳의 산업 단지 · 신도시 · 귀농 귀촌 같은 변화를 찾아보세요.</li>
-        <li>대도시 안에서도 원도심(예: 부산 중구 · 영도구)과 새로 개발된 곳의 차이를 찾아보세요.</li>
+        <li>「고령이고 증가」에 드는 곳도 있습니다. 나이 든 사람이 많은데도 인구가 늘어난 이유는 무엇일까요? 그 곳의 산업 단지, 신도시, 귀농 귀촌 같은 변화를 찾아보세요.</li>
+        <li>대도시 안에서도 원도심(예: 부산 중구와 영도구)과 새로 개발된 곳의 차이를 찾아보세요.</li>
       </ol>
     </section>`;
-  $('#mkSource').innerHTML = `<p><b>자료</b> 국가데이터처(옛 통계청) 국가통계포털(KOSIS) — 고령 인구 비율 ${esc(D.meta.aged.when)}(${esc(D.meta.aged.src)}), 인구 증가율 ${esc(D.meta.growth.when)}(${esc(D.meta.growth.src)}). 통계표 화면의 시·군·구 값을 옮겼습니다(${esc(D.meta.built)}).</p>
-    <p><b>지도</b> ${esc(D.meta.map)} 고령 비율은 2026년 7월의 광주 · 전남 통합과 인천 행정 체제 개편 바로 전인 6월 값을 써서 지도 경계와 맞췄습니다.</p>
-    <p><b>읽을 때</b> 두 값은 시점이 다르고(2026년 6월 · 2025년), 인구 증가율은 외국인을 포함한 총인구 기준입니다. 한 해의 증감은 아파트 입주 같은 일로 크게 출렁일 수 있습니다.</p>`;
+  $('#mkSource').innerHTML = `<p><b>자료</b> 국가데이터처(옛 통계청) 국가통계포털(KOSIS)의 고령 인구 비율 ${esc(D.meta.aged.when)}(${esc(D.meta.aged.src)}), 인구 증가율 ${esc(D.meta.growth.when)}(${esc(D.meta.growth.src)}). 통계표 화면의 시·군·구 값을 옮겼습니다(${esc(D.meta.built)}).</p>
+    <p><b>지도</b> ${esc(D.meta.map)} 고령 비율은 2026년 7월의 광주와 전남의 통합과 인천 행정 체제 개편 바로 전인 6월 값을 써서 지도 경계와 맞췄습니다.</p>
+    <p><b>읽을 때</b> 두 값은 시점이 다르고(2026년 6월, 2025년), 인구 증가율은 외국인을 포함한 총인구 기준입니다. 한 해의 증감은 아파트 입주 같은 일로 크게 출렁일 수 있습니다.</p>`;
   const style = document.createElement('style');
   style.textContent = `
     .ag-right { display: grid; gap: 16px; min-width: 0; }
@@ -177,7 +177,7 @@ async function main() {
     const k = e.target.closest('[data-key]');
     if (k) { st.sel = st.sel === k.dataset.key ? null : k.dataset.key; draw(); }
   });
-  shareButton($('#agShare'), () => location.href, () => `${VIEWS[st.v]}${st.v === 'both' ? ` · 고령 ${st.at}% · 증가율 ${st.gt}%` : ''}`);
+  shareButton($('#agShare'), () => location.href, () => `${VIEWS[st.v]}${st.v === 'both' ? `, 고령 ${st.at}%, 증가율 ${st.gt}%` : ''}`);
   draw();
   document.body.dataset.ready = 'true';
 }

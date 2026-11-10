@@ -2,14 +2,14 @@
 // 보기 넷: 지역별 분포(나라마다 점 하나) · 추이(해마다) · 관계(두 지표) · 표.
 // 자료: data/stats/latest.json(가장 최근 값) · data/stats/series/<지표>.json(추이를 열 때만)
 // 고른 지표 · 보기 · 함께 볼 나라는 주소에 담긴다.
-import { TOPICS, INDICATORS, BY_CODE } from './stats-indicators.mjs?v=6646ba79';
+import { TOPICS, INDICATORS, BY_CODE } from './stats-indicators.mjs?v=e4835e62';
 import { openShare, SHARE_ICON } from './share-link.mjs?v=53919a56';
-import { initKorea } from './stats-korea.mjs?v=aaf8d06d';
+import { initKorea } from './stats-korea.mjs?v=e05034fd';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const REG_SHORT = { EAS: '동아시아 · 태평양', ECS: '유럽 · 중앙아시아', LCN: '라틴 아메리카', MEA: '중동 · 북아프리카', NAC: '북아메리카', SAS: '남아시아', SSF: '사하라 이남 아프리카' };
+const REG_SHORT = { EAS: '동아시아와 태평양', ECS: '유럽과 중앙아시아', LCN: '라틴 아메리카', MEA: '중동과 북아프리카', NAC: '북아메리카', SAS: '남아시아', SSF: '사하라 이남 아프리카' };
 const MAXPIN = 5; // 우리나라 말고 더 고를 수 있는 나라 수
 const VIEWS = { dist: '지역별 분포', trend: '추이', xy: '관계', table: '표' };
 
@@ -133,7 +133,7 @@ function distView(ind) {
       const jitter = ((parseInt(c.id, 36) % 9) - 4) * 2.4;
       const hl = sl.has(c.id);
       g += `<circle class="wd-dot${hl ? ` is-hl s${sl.get(c.id) + 1}` : ''}" cx="${sc.f(v)}" cy="${y + (hl ? 0 : jitter)}" r="${hl ? 6 : 4}" data-id="${c.id}"
-        data-tip="${esc(`${c.ko}|${num(v, ind)} (${L[c.id][1]})|${REG_SHORT[c.r]} · ${D.income[c.inc] || ''}`)}"/>`;
+        data-tip="${esc(`${c.ko}|${num(v, ind)} (${L[c.id][1]})|${REG_SHORT[c.r]}, ${D.income[c.inc] || ''}`)}"/>`;
     }
     g += '</g>';
   });
@@ -148,7 +148,7 @@ function distView(ind) {
     g += `<text class="wd-hllab" x="${x}" y="${y + dy}" text-anchor="middle">${esc(c.ko)}</text>`;
   }
   return `<figure class="cg-wrap wd-fig"><svg class="cg wd-dist" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(ind.name)}의 지역별 분포">${g}</svg>
-    <figcaption class="wd-cap">점 하나가 나라 하나 · 짧은 세로선은 그 지역 평균${ind.log ? ' · 로그 눈금(한 칸마다 10배)' : ''} · 점을 누르면 강조합니다</figcaption></figure>`;
+    <figcaption class="wd-cap">점 하나가 나라 하나, 짧은 세로선은 그 지역 평균${ind.log ? ', 로그 눈금(한 칸마다 10배)' : ''}, 점을 누르면 강조합니다</figcaption></figure>`;
 }
 
 // ── 보기 2: 추이 ──
@@ -198,7 +198,7 @@ async function trendView(ind) {
     g += `<rect class="cg-hit" x="${sx(i) - bw / 2}" y="${t}" width="${bw}" height="${H - t - b}" data-tip="${esc(`${y}년|${rowsTxt}`)}"/>`;
   });
   return `<figure class="cg-wrap wd-fig"><svg class="cg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(ind.name)}의 추이">${g}</svg>
-    <figcaption class="wd-cap">${ys[0]}–${S.to}년 · 회색 실선은 세계, 회색 점선은 OECD 회원국 평균${ind.log ? ' · 로그 눈금' : ''}</figcaption></figure>`;
+    <figcaption class="wd-cap">${ys[0]}–${S.to}년, 회색 실선은 세계, 회색 점선은 OECD 회원국 평균${ind.log ? ', 로그 눈금' : ''}</figcaption></figure>`;
 }
 
 // ── 보기 3: 관계 — 가로 x 지표, 세로 지금 지표 ──
@@ -226,7 +226,7 @@ function xyView(ind) {
   return `<div class="wd-xyctl"><label for="xSel">가로축</label><select class="form-input" id="xSel">${opts}</select>
       ${ind.pair && ind.pair !== state.x ? `<button type="button" class="opt" data-x="${ind.pair}">추천: ${esc(BY_CODE[ind.pair].name)}</button>` : ''}</div>
     <figure class="cg-wrap wd-fig"><svg class="cg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(X.name)}와 ${esc(ind.name)}의 관계">${g}</svg>
-    <figcaption class="wd-cap">점 하나가 나라 하나 · ${pts.length}개국${X.log || ind.log ? ' · 로그 눈금이 있는 축은 한 칸마다 10배' : ''} · 나라마다 최근 값의 해가 다를 수 있습니다</figcaption></figure>`;
+    <figcaption class="wd-cap">점 하나가 나라 하나, ${pts.length}개국${X.log || ind.log ? ', 로그 눈금이 있는 축은 한 칸마다 10배' : ''}, 나라마다 최근 값의 해가 다를 수 있습니다</figcaption></figure>`;
 }
 
 // ── 보기 4: 표 ──
@@ -251,13 +251,13 @@ function head(ind) {
   const vals = D.countries.filter((c) => L[c.id]).map((c) => L[c.id][0]).sort((a, b) => b - a);
   const kor = L.KOR;
   const rank = kor ? vals.indexOf(kor[0]) + 1 : null;
-  const old = (id) => (L[id] && L[id][1] < Math.max(...Object.values(L).map((x) => x[1])) - 3 ? ' · 오래된 값' : '');
+  const old = (id) => (L[id] && L[id][1] < Math.max(...Object.values(L).map((x) => x[1])) - 3 ? ', 오래된 값' : '');
   return `<div class="wd-head">
       <div class="wd-title"><p class="wd-topic">${esc(TOPICS.find((t) => t.id === ind.topic).name)}</p><h2>${esc(ind.name)}</h2></div>
       <dl class="wd-figs">
-        <div class="wd-kor"><dt>대한민국 · ${kor ? kor[1] : ''}</dt><dd>${kor ? num(kor[0], ind) : '자료 없음'}</dd>${rank ? `<p>${vals.length}개국 가운데 높은 순 ${rank}위${old('KOR')}</p>` : ''}</div>
-        <div><dt>세계 · ${L.WLD ? L.WLD[1] : ''}</dt><dd>${L.WLD ? num(L.WLD[0], ind) : '—'}</dd></div>
-        <div><dt>OECD 회원국 · ${L.OED ? L.OED[1] : ''}</dt><dd>${L.OED ? num(L.OED[0], ind) : '—'}</dd></div>
+        <div class="wd-kor"><dt>대한민국 ${kor ? kor[1] : ''}</dt><dd>${kor ? num(kor[0], ind) : '자료 없음'}</dd>${rank ? `<p>${vals.length}개국 가운데 높은 순 ${rank}위${old('KOR')}</p>` : ''}</div>
+        <div><dt>세계 ${L.WLD ? L.WLD[1] : ''}</dt><dd>${L.WLD ? num(L.WLD[0], ind) : '—'}</dd></div>
+        <div><dt>OECD 회원국 ${L.OED ? L.OED[1] : ''}</dt><dd>${L.OED ? num(L.OED[0], ind) : '—'}</dd></div>
       </dl>
     </div>
     <div class="wd-text"><p class="wd-def">${esc(ind.def)}</p><p class="wd-read"><span>생각할 것</span>${esc(ind.read)}</p></div>`;
@@ -354,7 +354,7 @@ function rows() {
   for (const id of ['WLD', 'OED', 'HIC', 'UMC', 'LMC', 'LIC']) if (L[id]) out.push([D.agg[id], '', '', L[id][0], L[id][1]]);
   for (const c of D.countries) if (L[c.id] && (!state.region || c.r === state.region)) out.push([c.ko, c.en, REG_SHORT[c.r], L[c.id][0], L[c.id][1]]);
   out.push([]);
-  out.push([`출처: 세계은행 세계 개발 지표(${ind.code}), CC BY 4.0 · ${D.meta.built} 받음 · 정리 Leet's Geographia`]);
+  out.push([`출처: 세계은행 세계 개발 지표(${ind.code}), CC BY 4.0, ${D.meta.built} 받음, 정리 Leet's Geographia`]);
   return out;
 }
 
@@ -398,7 +398,7 @@ function events() {
   });
   view.addEventListener('pointerleave', () => tip.hide());
   $('#share').innerHTML = SHARE_ICON + '공유';
-  $('#share').addEventListener('click', () => openShare(toUrl(), `${BY_CODE[state.i].name} · ${VIEWS[state.v]}${state.pins.length ? ` · 강조: 대한민국, ${state.pins.map(nameOf).join(', ')}` : ''}`));
+  $('#share').addEventListener('click', () => openShare(toUrl(), `${BY_CODE[state.i].name}, ${VIEWS[state.v]}${state.pins.length ? `, 강조: 대한민국, ${state.pins.map(nameOf).join(', ')}` : ''}`));
   $('#csv').addEventListener('click', () => {
     const csv = rows().map((r) => r.map((c) => (/[",\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : c)).join(',')).join('\r\n');
     const a = document.createElement('a');

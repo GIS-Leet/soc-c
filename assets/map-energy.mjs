@@ -2,7 +2,7 @@
 // 자료: data/maps/energy/(scripts/build-map-energy.py 가 Global Solar Atlas · Global Wind Atlas · Copernicus DEM · WorldPop ·
 // OpenStreetMap 국립공원에서 만든 2km 격자). a.png = 햇빛 · 바람 · 경사, b.png = 높이 · 인구 밀도 · 국립공원 비율, c.png = 땅/바다 · 해안 거리.
 // 핵심은 「자원이 많은 곳이 곧 좋은 곳은 아니다」 — 바람이 센 땅은 높은 산 능선이라 가파르고 국립공원과 겹친다.
-import { $, $$, esc, fmt, SEQ, legendBar, params, setParams, shareButton, loadLeaflet, darkBase, initPage } from './map-kit.mjs?v=affb9c7a';
+import { $, $$, esc, fmt, SEQ, legendBar, params, setParams, shareButton, loadLeaflet, darkBase, initPage } from './map-kit.mjs?v=da9cb168';
 
 const POP = [10, 30, 100, 300, 1000, 3000, Infinity];
 const popTxt = (i) => (POP[i] === Infinity ? '따지지 않음' : `${fmt(POP[i])}명 이하`);
@@ -178,14 +178,14 @@ async function draw() {
   $('#enCondBox').hidden = st.v !== 'fit';
   // 범례 · 수치
   let legend = '', num = '', cap = '';
-  if (st.v === 'ghi') { legend = legendBar(SEQ, `${fmt(RC.ghi.min)}`, `${fmt(RC.ghi.max)} kWh/m²·년`); num = `${fmt(G.stats.ghi[2])}`; cap = '땅 칸 가운데값(kWh/m²·년) · 다섯 칸은 각각 땅의 20%씩'; }
-  else if (st.v === 'ws') { legend = legendBar(SEQ, `${fmt(RC.ws.min, 1)}`, `${fmt(RC.ws.max, 1)} m/s`) + LINE_KEY; num = `${fmt(G.stats.ws_land[2], 1)} · ${fmt(G.stats.ws_sea[2], 1)}`; cap = '가운데값(m/s) — 땅 · 바다(해안 80km 안) · 다섯 칸은 각각 20%씩'; }
+  if (st.v === 'ghi') { legend = legendBar(SEQ, `${fmt(RC.ghi.min)}`, `${fmt(RC.ghi.max)} kWh/m²·년`); num = `${fmt(G.stats.ghi[2])}`; cap = '땅 칸 가운데값(kWh/m²·년), 다섯 칸은 각각 땅의 20%씩'; }
+  else if (st.v === 'ws') { legend = legendBar(SEQ, `${fmt(RC.ws.min, 1)}`, `${fmt(RC.ws.max, 1)} m/s`) + LINE_KEY; num = `${fmt(G.stats.ws_land[2], 1)}, ${fmt(G.stats.ws_sea[2], 1)}`; cap = '땅과 바다(해안 80km 안)의 가운데값(m/s), 다섯 칸은 각각 20%씩'; }
   else if (st.mm === 'bin') {
     legend = `${legendBar(SEQ, `${T.resName} 약함`, '강함')}<div class="mk-keys"><span><i class="en-k-base"></i>조건을 못 넘은 ${T.where === 'land' ? '땅' : '바다'}</span>${st.hl ? `<span><i style="background:var(--kr-n2)"></i>「${CLAB[st.hl]}」 하나 때문에 빠진 곳</span>` : ''}</div>${T.where === 'sea' ? LINE_KEY : ''}`;
-    num = fmt(R.pass); cap = `조건을 모두 넘은 ${T.where === 'land' ? '땅' : '바다'}(km²) · ${T.where === 'land' ? '우리나라 땅' : '해안 80km 안 바다'} ${fmt(R.scope)} km²의 ${fmt((R.pass / R.scope) * 100, 1)}%`;
+    num = fmt(R.pass); cap = `조건을 모두 넘은 ${T.where === 'land' ? '땅' : '바다'}(km²), ${T.where === 'land' ? '우리나라 땅' : '해안 80km 안 바다'} ${fmt(R.scope)} km²의 ${fmt((R.pass / R.scope) * 100, 1)}%`;
   } else {
-    legend = `${legendBar(SEQ, '점수 아래 50%', '위 5%')}<div class="mk-keys"><span><i class="en-k-base"></i>${st.c.n ? '국립공원 · 자료 없음' : '자료 없음'}</span></div>`;
-    num = fmt(R.top); cap = `점수 위 5% 칸의 넓이(km²) — 가장 밝은 칸`;
+    legend = `${legendBar(SEQ, '점수 아래 50%', '위 5%')}<div class="mk-keys"><span><i class="en-k-base"></i>${st.c.n ? '국립공원이거나 자료 없음' : '자료 없음'}</span></div>`;
+    num = fmt(R.top); cap = `점수 위 5% 칸의 넓이(km²), 가장 밝은 칸`;
   }
   $('#enLegend').innerHTML = legend;
   $('#enNum').innerHTML = `<b>${num}</b>${st.v === 'fit' ? '<span>km²</span>' : ''}`;
@@ -210,17 +210,17 @@ function buildConds() {
   const T = tech(), c = st.c, [r0, r1, rs] = T.rng.r;
   const dp = rs < 1 ? 1 : 0;
   const rows = [];
-  rows.push(`<div class="mk-field"><label for="enR"><span>${T.resName} ${T.res === 'ghi' ? '(연간 일사량)' : '(지상 100m 평균 풍속)'} — 이 값 이상</span><output>${fmt(c.r, dp)} ${T.unit}</output></label>
+  rows.push(`<div class="mk-field"><label for="enR"><span>${T.resName} ${T.res === 'ghi' ? '(연간 일사량)' : '(지상 100m 평균 풍속)'}, 이 값 이상</span><output>${fmt(c.r, dp)} ${T.unit}</output></label>
     <input type="range" id="enR" data-c="r" min="${r0}" max="${r1}" step="${rs}" value="${c.r}"></div>`);
   if (T.where === 'land') {
-    rows.push(`<div class="mk-field"><label for="enS"><span>경사 — 이 값 이하</span><output>${fmt(c.s)}°</output></label>
+    rows.push(`<div class="mk-field"><label for="enS"><span>경사가 이 값 이하</span><output>${fmt(c.s)}°</output></label>
       <input type="range" id="enS" data-c="s" min="0" max="30" step="1" value="${c.s}"></div>`);
-    rows.push(`<div class="mk-field"><label for="enP"><span>인구 밀도 — 1km²에</span><output>${popTxt(c.p)}</output></label>
+    rows.push(`<div class="mk-field"><label for="enP"><span>인구 밀도가 1km²에</span><output>${popTxt(c.p)}</output></label>
       <input type="range" id="enP" data-c="p" min="0" max="${POP.length - 1}" step="1" value="${c.p}" aria-valuetext="${esc(popTxt(c.p))}"></div>`);
   } else {
-    rows.push(`<div class="mk-field"><label for="enD0"><span>해안에서 — 이만큼 떨어진 바다부터</span><output>${fmt(c.d0)}km</output></label>
+    rows.push(`<div class="mk-field"><label for="enD0"><span>해안에서 이만큼 떨어진 바다부터</span><output>${fmt(c.d0)}km</output></label>
       <input type="range" id="enD0" data-c="d0" min="0" max="40" step="1" value="${c.d0}"></div>`);
-    rows.push(`<div class="mk-field"><label for="enD1"><span>해안에서 — 이만큼까지</span><output>${fmt(c.d1)}km</output></label>
+    rows.push(`<div class="mk-field"><label for="enD1"><span>해안에서 이만큼까지</span><output>${fmt(c.d1)}km</output></label>
       <input type="range" id="enD1" data-c="d1" min="5" max="80" step="1" value="${c.d1}"></div>`);
   }
   rows.push(`<label class="en-check"><input type="checkbox" data-c="n" ${c.n ? 'checked' : ''}> 국립공원(칸의 절반 넘게 겹치는 곳)은 빼기</label>`);
@@ -279,12 +279,12 @@ function compare() {
     const hiShare = (hi.length / top.length) * 100;
     const p1 = `<p>${esc(nm)} 땅 10%의 평균 높이는 ${fmt(vals[1][1], 0)}m로 전체(${fmt(vals[1][2], 0)}m)보다 ${cmpW(vals[1][1], vals[1][2])}, 평균 경사는 ${fmt(vals[2][1], 1)}°로 전체(${fmt(vals[2][2], 1)}°)와 견주어 ${cmpW(vals[2][1], vals[2][2], 1)}.</p>`;
     if (key === 'ws') {
-      say = p1 + `<p>이 땅을 나눠 보면 ${fmt(coastShare, 0)}%는 바다에서 5km 안의 바닷가 · 섬이고, ${fmt(hiShare, 0)}%는 높이 500m가 넘는 산지입니다. 바다 위와 높은 산등성이에는 바람을 막는 것이 적기 때문입니다.</p>`
+      say = p1 + `<p>이 땅을 나눠 보면 ${fmt(coastShare, 0)}%는 바다에서 5km 안의 바닷가나 섬이고, ${fmt(hiShare, 0)}%는 높이 500m가 넘는 산지입니다. 바다 위와 높은 산등성이에는 바람을 막는 것이 적기 때문입니다.</p>`
         + (hi.length ? `<p>산지 쪽은 평균 경사가 ${fmt(mean(hi, (i) => grid.slope[i]), 1)}°이고 ${fmt(mean(hi, (i) => (grid.np[i] >= 0.5 ? 100 : 0)), 1)}%가 국립공원 안입니다. 길을 내고 큰 날개를 실어 나르기 어려운 곳입니다. 바닷가 쪽은 인구 밀도 가운데값이 ${fmt(med(lo, (i) => grid.pop[i]), 0)}명/km²로, 사는 사람과 가까워집니다.</p>` : '');
     } else {
       const pt = vals[4][1], pa = vals[4][2];
       say = p1 + `<p>그 가운데 ${fmt(coastShare, 0)}%는 바다에서 5km 안에 있고, 인구 밀도 가운데값은 ${fmt(pt, 0)}명/km²로 전체(${fmt(pa, 0)}명/km²)보다 ${cmpW(pt, pa, 1)}.</p>`
-        + (pt > pa * 1.15 ? `<p>햇빛이 좋은 낮고 평평한 땅에는 사람도 많이 삽니다. 넓은 땅을 차지하는 태양광은 그만큼 논밭 · 마을과 자리를 다투게 됩니다. 인구 밀도 조건을 바꿔 보세요.</p>` : `<p>인구 밀도 조건을 바꾸어 넓이가 어떻게 달라지는지 보세요.</p>`);
+        + (pt > pa * 1.15 ? `<p>햇빛이 좋은 낮고 평평한 땅에는 사람도 많이 삽니다. 넓은 땅을 차지하는 태양광은 그만큼 논밭이나 마을과 자리를 다투게 됩니다. 인구 밀도 조건을 바꿔 보세요.</p>` : `<p>인구 밀도 조건을 바꾸어 넓이가 어떻게 달라지는지 보세요.</p>`);
     }
   }
   return tbl + `<div class="mk-why">${say}</div>`;
@@ -308,9 +308,9 @@ function pickText() {
   let tail = '';
   if (st.v === 'fit' && st.mm === 'bin' && inScope(i)) {
     const ok = checks(i), bad = Object.keys(ok).filter((q) => !ok[q]);
-    tail = bad.length ? ` — 못 넘은 조건: ${bad.map((q) => CLAB[q]).join(' · ')}` : ' — 조건을 모두 넘습니다';
-  } else if (st.v === 'fit' && !inScope(i)) tail = ` — ${tech().name}은 ${tech().where === 'land' ? '땅' : '바다'}에서만 따집니다`;
-  return `<b>누른 칸(약 2km)</b> ${parts.map(esc).join(' · ')}${esc(tail)}`;
+    tail = bad.length ? `. 못 넘은 조건: ${bad.map((q) => CLAB[q]).join(', ')}` : '. 조건을 모두 넘습니다';
+  } else if (st.v === 'fit' && !inScope(i)) tail = `. ${tech().name}은 ${tech().where === 'land' ? '땅' : '바다'}에서만 따집니다`;
+  return `<b>누른 칸(약 2km)</b> ${parts.map(esc).join(', ')}${esc(tail)}`;
 }
 
 export async function main() {
@@ -328,7 +328,7 @@ export async function main() {
 
   $('#mkBody').innerHTML = `
     <div class="mk-stage mk-stage--below">
-      <figure class="mk-map mk-map--tall en-map"><div class="en-leaf" id="enMap" role="region" aria-label="우리나라 햇빛 · 바람 자원과 발전 적지를 칠한 지도"></div></figure>
+      <figure class="mk-map mk-map--tall en-map"><div class="en-leaf" id="enMap" role="region" aria-label="우리나라 햇빛과 바람 자원과 발전 적지를 칠한 지도"></div></figure>
       <p class="mk-note en-pick" id="enPick" aria-live="polite"></p>
       <div class="en-panels">
         <section class="mk-panel" aria-label="보기 고르기">
@@ -361,7 +361,7 @@ export async function main() {
           <p class="mk-note">처음 값은 법이나 지침의 기준이 아니라 임의로 정한 값입니다.</p>
         </section>
         <section class="mk-panel" aria-label="자원이 많은 곳과 견주기">
-          <h2>자원이 풍부한 곳의 지형 · 인구</h2>
+          <h2>자원이 풍부한 곳의 지형과 인구</h2>
           <div id="enCompare"></div>
         </section>
       </div>
@@ -372,25 +372,25 @@ export async function main() {
         <ol class="mk-steps">
           <li>「바람 자원」을 보고, 바람이 센 땅이 어디에 줄지어 있는지 찾아보세요. 「육상 풍력」에서 경사 조건을 30°까지 풀면 무엇이 달라지나요?</li>
           <li>「조건 하나만 못 넘어 빠진 곳」 가운데 가장 넓은 것은 무엇인가요? 그 조건을 풀어야 할까요, 지켜야 할까요? 누구의 입장에서 그렇게 생각하나요?</li>
-          <li>태양광에서 인구 밀도 조건을 「따지지 않음」으로 바꾸면 넓이가 늘어납니다. 사람이 많이 사는 곳의 지붕 · 주차장 위 태양광은 이 지도에서 어떻게 보일까요?</li>
+          <li>태양광에서 인구 밀도 조건을 「따지지 않음」으로 바꾸면 넓이가 늘어납니다. 사람이 많이 사는 곳의 지붕이나 주차장 위 태양광은 이 지도에서 어떻게 보일까요?</li>
           <li>해상 풍력은 왜 해안에서 너무 가깝지도, 너무 멀지도 않은 곳을 찾게 될까요? 바다를 일터로 삼는 사람들에게는 무엇이 달라질까요?</li>
         </ol>
       </section>
       <section class="mk-panel">
         <h2>계산과 한계</h2>
         <div class="mk-why en-limits">
-          <p>우리나라를 약 2km 칸(웹 메르카토르 2,000m)으로 나누고, 칸마다 일사량 · 풍속 · 높이 · 경사 · 인구 밀도를 원자료에서 평균했습니다. <b>이진 중첩</b>은 조건을 하나라도 못 넘으면 빼고, <b>가중 중첩</b>은 조건마다 0~1 점수를 매겨 무게를 곱해 더합니다(자원은 땅 칸의 하위 5% ~ 상위 5% 사이를 0~1로, 경사는 25° 이상을 0으로, 인구 밀도는 1만 명/km² 이상을 0으로).</p>
+          <p>우리나라를 약 2km 칸(웹 메르카토르 2,000m)으로 나누고, 칸마다 일사량, 풍속, 높이, 경사, 인구 밀도를 원자료에서 평균했습니다. <b>이진 중첩</b>은 조건을 하나라도 못 넘으면 빼고, <b>가중 중첩</b>은 조건마다 0~1 점수를 매겨 무게를 곱해 더합니다(자원은 땅 칸의 하위 5% ~ 상위 5% 사이를 0~1로, 경사는 25° 이상을 0으로, 인구 밀도는 1만 명/km² 이상을 0으로).</p>
           <p><b>2km 칸은 거칩니다.</b> 칸 안의 평균이라 좁은 능선의 센 바람이나 작은 평지는 묻힙니다. 실제 발전소 자리는 수십~수백 m 단위로 따집니다.</p>
-          <p><b>빠진 조건이 많습니다.</b> 전기를 보낼 송전선까지의 거리, 땅값과 소유, 숲과 논밭의 쓰임, 철새 길, 소음, 군사 시설, 주민의 동의는 들어 있지 않습니다. 바다에서는 물 깊이와 어업 · 뱃길이 중요하지만 이 지도에는 해안 거리만 있습니다.</p>
+          <p><b>빠진 조건이 많습니다.</b> 전기를 보낼 송전선까지의 거리, 땅값과 소유, 숲과 논밭의 쓰임, 철새 길, 소음, 군사 시설, 주민의 동의는 들어 있지 않습니다. 바다에서는 물 깊이와 어업, 뱃길이 중요하지만 이 지도에는 해안 거리만 있습니다.</p>
           <p><b>바다의 범위는 단순하게 정했습니다.</b> 가장 가까운 땅이 우리나라인 바다 가운데 해안에서 80km 안만 보였습니다. 실제 영해는 해안의 기준선에서 12해리(약 22km)를 재고, 이웃 나라와 맞닿은 곳은 따로 정합니다.</p>
-          <p><b>자원 값은 오랜 기간의 평균입니다.</b> 햇빛은 2007~2018년 평균 모델 값, 바람은 지상 100m 높이의 모델 값이라 해마다 · 계절마다 다르고, 발전량은 설비에 따라 다릅니다.</p>
+          <p><b>자원 값은 오랜 기간의 평균입니다.</b> 햇빛은 2007~2018년 평균 모델 값, 바람은 지상 100m 높이의 모델 값이라 해마다, 계절마다 다르고, 발전량은 설비에 따라 다릅니다.</p>
         </div>
       </section>
     </div>`;
-  $('#mkSource').innerHTML = `<p><b>햇빛</b> Global Solar Atlas 2.0 — 연평균 수평면 전일사량(GHI, 2007~2018). Solar resource data © 2019 Solargis, <a href="https://globalsolaratlas.info/">globalsolaratlas.info</a>(World Bank Group · ESMAP), CC BY 4.0.</p>
+  $('#mkSource').innerHTML = `<p><b>햇빛</b> Global Solar Atlas 2.0의 연평균 수평면 전일사량(GHI, 2007~2018). Solar resource data © 2019 Solargis, <a href="https://globalsolaratlas.info/">globalsolaratlas.info</a>(World Bank Group, ESMAP), CC BY 4.0.</p>
     <p><b>바람</b> Data obtained from the Global Wind Atlas version 4.0, a free, web-based application developed, owned and operated by the Technical University of Denmark (DTU), released in partnership with the World Bank Group, utilizing data provided by Vortex, using funding provided by the Energy Sector Management Assistance Program (ESMAP). <a href="https://globalwindatlas.info">globalwindatlas.info</a>, CC BY 4.0. 지상 100m 평균 풍속.</p>
-    <p><b>높이 · 경사</b> produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-90. 경사는 90m 칸에서 계산한 뒤 평균.</p>
-    <p><b>인구</b> WorldPop 2020 인구 밀도(1km, UN 보정), University of Southampton, CC BY 4.0. <b>국립공원 · 육지</b> © OpenStreetMap contributors, ODbL — 국립공원 ${G.parks}곳 경계(2026-10-20), 육지 다각형(osmdata.openstreetmap.de, 2026-10-19판). 이웃 나라 경계는 Natural Earth. <b>바탕 지도</b> © OpenStreetMap contributors(어둡게 바꿔 보여 줌).</p>
+    <p><b>높이와 경사</b> produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-90. 경사는 90m 칸에서 계산한 뒤 평균.</p>
+    <p><b>인구</b> WorldPop 2020 인구 밀도(1km, UN 보정), University of Southampton, CC BY 4.0. <b>국립공원과 육지</b> © OpenStreetMap contributors, ODbL: 국립공원 ${G.parks}곳 경계(2026-10-20), 육지 다각형(osmdata.openstreetmap.de, 2026-10-19판). 이웃 나라 경계는 Natural Earth. <b>바탕 지도</b> © OpenStreetMap contributors(어둡게 바꿔 보여 줌).</p>
     <p><b>계산</b> 자료는 모두 2026-10-20에 받았습니다. 만드는 과정은 scripts/build-map-energy.py.</p>`;
 
   const style = document.createElement('style');
@@ -442,7 +442,7 @@ export async function main() {
   L = await loadLeaflet();
   map = L.map('enMap', { attributionControl: true });
   darkBase(L, map);
-  map.attributionControl.addAttribution('Global Solar Atlas · Global Wind Atlas (CC BY 4.0) · Copernicus WorldDEM-90 · WorldPop');
+  map.attributionControl.addAttribution('Global Solar Atlas, Global Wind Atlas (CC BY 4.0), Copernicus WorldDEM-90, WorldPop');
   map.fitBounds([[33.1, 125.0], [38.65, 130.0]]);
   map.on('click', (e) => { pick = e.latlng; $('#enPick').innerHTML = pickText(); });
 

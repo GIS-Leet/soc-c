@@ -223,10 +223,9 @@ svg:not(.leaflet-zoom-animated) {
 .stage-caption,
 .eyebrow,
 .caption-category {
-  color: var(--st-accent-ink);
+  color: var(--st-label-3);
   font-size: var(--sim-font-eyebrow);
-  font-weight: 700;
-  letter-spacing: 0.055em;
+  font-weight: 600;
 }
 .status-dot {
   display: none;
@@ -452,16 +451,11 @@ svg:not(.leaflet-zoom-animated) {
 .scenario-card.active {
   background: var(--st-accent-soft);
 }
-.scenario-card.active b,
-.scenario-card.active .step-num {
+.scenario-card.active b {
   color: var(--st-label);
 }
 .scenario-card.active .sub {
   color: var(--st-label-2);
-}
-.step-num {
-  color: var(--st-label-3);
-  font-size: var(--sim-font-meta);
 }
 .step-info {
   display: block;
@@ -652,7 +646,7 @@ textarea {
 }
 .inquiry-notes > label span {
   display: block;
-  color: var(--st-accent-ink);
+  color: var(--st-label-2);
   font-weight: 600;
   margin-bottom: var(--st-sp-1);
 }
@@ -1096,7 +1090,6 @@ body[data-renderer="2d"] #label-layer {
 .insight-panel h2 {
   font-size: var(--sim-font-eyebrow);
   font-weight: 700;
-  letter-spacing: 0.055em;
 }
 
 /* 좁은 화면(터치): 선택 막대의 칸도 손가락 크기로 */

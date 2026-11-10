@@ -29,7 +29,7 @@
 
 <!-- STRATUM 디자인 시스템 — 색·재질(Liquid Glass)·모션 토큰 -->
 <link rel="stylesheet" href="design-system/stratum.css?v=1ca183c4">
-<link rel="stylesheet" href="design-system/geo.css?v=03e50961">
+<link rel="stylesheet" href="design-system/geo.css?v=f1af346d">
 
 <style>
 /* ============================================================================
@@ -192,22 +192,6 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .bottom { padding: 0 var(--pad-x) 32px; display: flex; flex-direction: column; gap: 24px; }
 @media (min-width: 768px) { .bottom { padding-bottom: 48px; gap: 40px; } }
 
-.row-a { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.tagline { font-size: 10px; font-weight: 600; letter-spacing: var(--track-ko); line-height: 1.55; max-width: 130px; }
-@media (min-width: 640px) { .tagline { font-size: 12px; max-width: 160px; } }
-@media (min-width: 768px) { .tagline { font-size: 14px; max-width: 20rem; } }
-
-.cta {
-  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
-  font-size: 16px; font-weight: 600; color: var(--accent-ink); letter-spacing: var(--track-ko);
-  --lg-x: 20px; --lg-y: 13px;
-}
-@media (min-width: 640px) { .cta { font-size: 20px; } }
-@media (min-width: 768px) { .cta { font-size: 24px; } }
-.cta svg { width: 18px; height: 18px; transition: transform 0.4s var(--ease); }
-@media (min-width: 640px) { .cta svg { width: 22px; height: 22px; } }
-.cta:hover svg { transform: translate(3px, -3px); }
-
 .row-b { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 @media (min-width: 640px) { .row-b { gap: 16px; } }
 /* 저작권 한 줄 — 있는 줄은 알되 시선을 끌지 않는 무게로.
@@ -276,7 +260,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 
 /* 좁은 화면에서는 호버 알약이 화면 가장자리에 닿으므로 좌우 여유를 줄인다.
    (요소별 --lg-x 선언보다 뒤에 있어야 이긴다 — 같은 specificity라 순서가 결정한다) */
-@media (max-width: 767px) { .cta, .menu-cta, .menu-links > a { --lg-x: 13px; } }
+@media (max-width: 767px) { .menu-cta, .menu-links > a { --lg-x: 13px; } }
 
 @media (prefers-reduced-motion: reduce) {
   /* 알약이 튀어나오는 대신 조용히 나타나기만 한다 */
@@ -395,12 +379,6 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 
   <!-- ── 하단 ── -->
   <section class="bottom">
-    <div class="row-a">
-      <p class="tagline fu" style="--i:5"><br></p>
-      <a class="cta fu lg lg--blur" style="--i:6" href="qna.html">Q&amp;A
-      </a>
-    </div>
-
     <div class="row-b">
       <p class="desc fu" style="--i:7">Nyuheatgis</p>
     </div>

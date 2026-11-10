@@ -1,4 +1,4 @@
-import { drawConvergence } from "./sim-itcz-drawing.mjs?v=b45388e6";
+import { drawConvergence } from "./sim-itcz-drawing.mjs?v=3409b720";
 import {
   convergenceLatitude,
   rainIndex,

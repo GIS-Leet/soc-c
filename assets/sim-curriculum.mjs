@@ -11,7 +11,7 @@ export const curriculum = {
       "평행광과 평면을 가정합니다. 구름·대기 흡수·그림자·알베도·열용량을 계산하지 않으므로 기온을 예측하지 않습니다. 사면 기울기는 태양을 향할 때 양수입니다.",
     sources: [
       [
-        "NOAA · 태양 위치 계산식",
+        "NOAA 태양 위치 계산식",
         "https://gml.noaa.gov/grad/solcalc/solareqns.PDF",
       ],
     ],
@@ -56,10 +56,10 @@ export const curriculum = {
       "월은 춘분·하지·추분·동지에 맞춘 이상화된 공전 위치입니다. 원 궤도, 대기 없는 기하학적 지평선을 사용합니다. 지구·태양 크기와 거리는 축척이 다릅니다. 일사는 대기권 밖 수평면의 W/m²이며 기온이 아닙니다.",
     sources: [
       [
-        "NOAA · 계산식과 정확도 범위",
+        "NOAA 계산식과 정확도 범위",
         "https://gml.noaa.gov/grad/solcalc/calcdetails.html",
       ],
-      ["NASA · 계절이 생기는 이유", "https://spaceplace.nasa.gov/seasons/en/"],
+      ["NASA 계절이 생기는 이유", "https://spaceplace.nasa.gov/seasons/en/"],
     ],
     tasks: [
       {
@@ -102,11 +102,11 @@ export const curriculum = {
       "세 유형의 숫자는 탐구용 가정값이며 실측 강수량이나 예보가 아닙니다. 경도별 육해 분포·산맥·해류·ENSO를 해석하지 않습니다. 0~100 지수는 mm로 환산할 수 없습니다.",
     sources: [
       [
-        "UCAR · 계절풍과 수렴대",
+        "UCAR 계절풍과 수렴대",
         "https://scied.ucar.edu/learning-zone/storms/monsoons",
       ],
       [
-        "NOAA · 적도 수렴대",
+        "NOAA 적도 수렴대",
         "https://www.noaa.gov/jetstream/tropical/convergence-zone",
       ],
     ],
@@ -152,7 +152,7 @@ export const curriculum = {
       "높이·거리는 모형 단위입니다. 지질 재료·실제 침식률·강우·배수망은 재현하지 않습니다. 한반도 이미지는 출처와 고도 보정이 없는 시각적 참조이므로 DEM 측정값으로 취급하지 않습니다. 붓으로 깎기는 사면 완화와 달리 물질 보존 과정이 아닙니다.",
     sources: [
       [
-        "USGS · 지형과 지질 교육 자료",
+        "USGS 지형과 지질 교육 자료",
         "https://www.usgs.gov/educational-resources/geology-education",
       ],
     ],
@@ -198,7 +198,7 @@ export const curriculum = {
       "단계는 실제 시간 간격이 같다는 뜻이 아닙니다. 단층·습곡은 기하 표현이며 응력·탄성·소성 방정식을 풀지 않습니다. 융기와 해수면 변화는 상대적 기준면 변화로 구분해서 봅니다.",
     sources: [
       [
-        "USGS · This Dynamic Earth",
+        "USGS This Dynamic Earth",
         "https://www.usgs.gov/publications/dynamic-earth-story-plate-tectonics",
       ],
     ],
@@ -244,11 +244,11 @@ export const curriculum = {
       "실제 지형의 축척·형성 속도·연대를 재현하지 않습니다. 대표 형태를 강조한 개념 모형입니다. 화면의 예시는 특정 지역의 측량 자료가 아닙니다.",
     sources: [
       [
-        "USGS · 지질 교육 자료",
+        "USGS 지질 교육 자료",
         "https://www.usgs.gov/educational-resources/geology-education",
       ],
       [
-        "USGS · 빙하가 만든 U자형 골짜기",
+        "USGS 빙하가 만든 U자형 골짜기",
         "https://www.usgs.gov/media/images/yosemite-valley-california-example-a-u-shaped-glacial-valley",
       ],
     ],
@@ -292,9 +292,9 @@ export const curriculum = {
     limits:
       "대표 좌표는 개략 위치이며 경계·인구 가중 중심이 아닙니다. 배경은 현재 지도이고 과거 지도 복원이 아닙니다. 교통선은 연결 방향의 개념도입니다. 가상 이동시간은 배차·환승·혼잡·실제 노선을 반영하지 않습니다.",
     sources: [
-      ["LH · 주요 연혁", "https://www.lh.or.kr/menu.es?mid=a10702030300"],
+      ["LH 주요 연혁", "https://www.lh.or.kr/menu.es?mid=a10702030300"],
       [
-        "OpenStreetMap · 지도 데이터",
+        "OpenStreetMap 지도 데이터",
         "https://www.openstreetmap.org/copyright",
       ],
     ],

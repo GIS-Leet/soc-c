@@ -128,7 +128,7 @@ export function classify(s, { cd = -3 } = {}) {
     second = 'w';
     steps.push({ k: 'w', text: `겨울의 가장 건조한 달이 ${mm(Pwdry)}로, 여름의 가장 습한 달(${mm(Pswet)})의 1/10(${mm(Pswet / 10)})보다 적습니다`, result: 'w 겨울 건조' });
   } else {
-    steps.push({ k: 'f', text: `여름 건조(s)나 겨울 건조(w)의 기준에 들지 않습니다`, detail: `여름 가장 건조한 달 ${mm(Psdry)} · 겨울 가장 건조한 달 ${mm(Pwdry)}`, result: 'f 연중 습윤' });
+    steps.push({ k: 'f', text: `여름 건조(s)나 겨울 건조(w)의 기준에 들지 않습니다`, detail: `여름 가장 건조한 달 ${mm(Psdry)}, 겨울 가장 건조한 달 ${mm(Pwdry)}`, result: 'f 연중 습윤' });
     if (Pwdry < Pswet / 10 * 1.25 && Pwdry < Psdry) near.push('겨울 건조(w)의 기준에 가깝습니다');
   }
 

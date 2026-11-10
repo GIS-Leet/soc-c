@@ -189,7 +189,7 @@ export function drawSolar(ctx, w, h, altitude, slope, illum) {
   );
   text(
     ctx,
-    "질감은 지표 표현 · 빛의 폭과 입사각으로 수광량 계산",
+    "질감은 지표 표현, 수광량은 빛의 폭과 입사각으로 계산",
     w / 2,
     h - 10,
     11,

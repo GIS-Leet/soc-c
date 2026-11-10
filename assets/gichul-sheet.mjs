@@ -37,8 +37,8 @@ export function summary(items) {
   if (kinds.includes('학평')) owners.push('시도교육청');
   return {
     subject: subjects.length === 1 ? subjects[0] : '',
-    range: (years.length ? (years[0] === years.at(-1) ? `${years[0]}학년도` : `${years[0]}~${years.at(-1)}학년도`) : '') + (kinds.length ? ' ' + kinds.join(' · ') : ''),
-    owners: owners.join(' · ')
+    range: (years.length ? (years[0] === years.at(-1) ? `${years[0]}학년도` : `${years[0]}~${years.at(-1)}학년도`) : '') + (kinds.length ? ' ' + kinds.join(', ') : ''),
+    owners: owners.join(', ')
   };
 }
 
@@ -129,17 +129,17 @@ function layout(paginate, opt) {
 export function sheetHtml(items, options = {}) {
   const o = { ...DEFAULTS, ...options }, one = o.cols === 1, s = summary(items);
   const rh = type => `<div class="rh"><span class="unit">${esc(s.subject || '기출 문항')}</span><span class="lesson">${esc(o.title)}</span><span class="type">${type}</span></div>`;
-  const rf = `<div class="rf"><span>${esc(o.title)} · 기출 문항${s.owners ? `<br>문항 저작권 ${esc(s.owners)} · 수업용 배포` : ''}</span><span class="pno"></span></div>`;
+  const rf = `<div class="rf"><span>${esc(o.title)} 기출 문항${s.owners ? `<br>문항 저작권 ${esc(s.owners)}, 수업용 배포` : ''}</span><span class="pno"></span></div>`;
   const grid = `<div class="qgrid${one ? ' c1' : ''}"><div class="qcol"></div>${one ? '' : '<div class="qcol"></div>'}</div>`;
   const grid2 = `<div class="qgrid"><div class="qcol"></div><div class="qcol"></div></div>`;
-  const nameline = o.nameLine ? `<div class="nameline"><div><div class="f">학년 · 반</div><div class="v"></div></div><div><div class="f">번호</div><div class="v"></div></div><div><div class="f">이름</div><div class="v"></div></div></div>` : '';
-  const head = `<div class="exam-head"><h1>${esc(o.title)} — 기출 문항</h1><div class="exam-meta"><span><b>구성</b>5지선다 ${items.length}문항</span>${s.range ? `<span><b>출처</b>${esc(s.range)}</span>` : ''}</div></div>`;
+  const nameline = o.nameLine ? `<div class="nameline"><div><div class="f">학년, 반</div><div class="v"></div></div><div><div class="f">번호</div><div class="v"></div></div><div><div class="f">이름</div><div class="v"></div></div></div>` : '';
+  const head = `<div class="exam-head"><h1>${esc(o.title)} 기출 문항</h1><div class="exam-meta"><span><b>구성</b>5지선다 ${items.length}문항</span>${s.range ? `<span><b>출처</b>${esc(s.range)}</span>` : ''}</div></div>`;
   // 자른 폭(pt)을 실제 크기에 가깝게 — 시험지 한 단(약 250pt)이 이 문제지 한 단을 채움. 1단일 때는 조금 키움
   const width = it => { const w = Number(it.w) || 0; if (!w) return one ? 62 : 100; return Math.min(100, Math.round(w / (one ? 400 : 250) * 1000) / 10); };
   const q = (it, i) => `<div class="q"><div class="cap"><span class="no">${i + 1}</span>${o.sources ? `<span class="ref">${esc(it.source)}</span>` : ''}</div><img src="${esc(it.src)}" alt="${i + 1}번 문항" style="width:${width(it)}%"></div>`;
   let key = '', bankKey = '';
   if (o.answers) {
-    const keyHead = `<div class="exam-head"><h1>${esc(o.title)} — 정답${o.memos ? '과 풀이 요점' : ''}</h1></div>`;
+    const keyHead = `<div class="exam-head"><h1>${esc(o.title)} 정답${o.memos ? '과 풀이 요점' : ''}</h1></div>`;
     if (o.memos) {
       bankKey = items.map((it, i) => `<div class="ex"><div class="hd"><span class="no">${i + 1}</span><span class="ans">${ansMark(it.ans)}</span>${o.sources ? `<span class="ref">${esc(it.source)}</span>` : ''}</div>${it.memo ? `<p>${esc(it.memo)}</p>` : ''}</div>`).join('');
       key = `<div class="page" id="sk-key">${rh('정답')}${keyHead}${grid2}${rf}</div><div class="page" id="sk-keyrest">${rh('정답')}${grid2}${rf}</div>`;
@@ -154,7 +154,7 @@ export function sheetHtml(items, options = {}) {
   }
   const opt = JSON.stringify({ cols: one ? 1 : 2, autoPrint: !!o.autoPrint });
   const END = '<' + '/script>';
-  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${esc(o.title)} — 기출 문항</title>
+  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${esc(o.title)} 기출 문항</title>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
@@ -200,10 +200,10 @@ export function openSheetDialog({ title, count, noAnswer = 0, onPrint }) {
   modal.innerHTML = `<form class="panel" role="dialog" aria-label="문제집 인쇄">
     <h3>문제집 인쇄<small>${count}문항</small></h3>
     <label class="t">제목<input type="text" id="gsTitle" maxlength="60" value="${esc(o.title)}"></label>
-    ${cb('two', '2단으로 배치', '시험지처럼 한 쪽에 여러 문항 — 끄면 1단')}
+    ${cb('two', '2단으로 배치', '시험지처럼 한 쪽에 여러 문항(끄면 1단)')}
     ${cb('nameLine', '학년·반·번호·이름 칸')}
     ${cb('sources', '출처 표기', '문항마다 「2026학년도 6월 모평 한국지리 12번」')}
-    ${cb('answers', '정답표', '마지막 쪽에 따로 — 학생에게 줄 때는 그 쪽만 빼고 인쇄')}
+    ${cb('answers', '정답표', '마지막 쪽에 따로 나옴(학생에게 줄 때는 그 쪽만 빼고 인쇄)')}
     ${cb('memos', '풀이 요점도 함께', '정답표를 켰을 때만. 분류하며 적은 메모가 그대로 나갑니다')}
     <p class="gs-note">${noAnswer ? `정답이 입력되지 않은 문항 ${noAnswer}개는 정답표에 「–」로 나옵니다. ` : ''}인쇄 창에서 「PDF로 저장」을 고르면 파일로 남습니다. 평가원·교육청 문항이니 수업을 듣는 학생에게만 나눠 주세요.</p>
     <div class="gs-acts"><button type="button" class="btn-sub" data-a="cancel">취소</button><button type="submit" class="btn-solid">인쇄</button></div>

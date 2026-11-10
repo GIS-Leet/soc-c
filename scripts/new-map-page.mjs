@@ -13,7 +13,7 @@ if (existsSync(out)) { console.log('이미 있음', out); process.exit(0); }
 const lib = readFileSync(join(ROOT, 'library.html'), 'utf8').split(/\r?\n/);
 const header = lib.slice(166, 191).join('\n').replace('<a class="lg on" href="library.html">', '<a class="lg" href="library.html">');
 const menu = lib.slice(228, 277).join('\n');
-const desc = `${COURSES[m.course]} ${m.unit} — ${m.q}`;
+const desc = `${COURSES[m.course]} ${m.unit}. ${m.q}`;
 const html = `<!DOCTYPE html>
 <!-- 통합사회 GIS 지도 · ${m.title}. 껍데기는 scripts/new-map-page.mjs 로 만들었고, 본문은 assets/map-${id}.mjs 가 그린다. -->
 <html lang="ko">
@@ -28,7 +28,7 @@ const html = `<!DOCTYPE html>
     <meta charset="UTF-8">
     <script>(function(){try{var t=localStorage.getItem('geo-theme');document.documentElement.dataset.theme='dark';}catch(e){}})();</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${m.title} — 통합사회 GIS 지도</title>
+    <title>${m.title} | Geographia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -44,7 +44,7 @@ const html = `<!DOCTYPE html>
 <meta name="theme-color" content="#121815">
 <meta name="description" content="${desc.replace(/"/g, '&quot;')}">
 <link rel="canonical" href="https://nyuheatgis.com/map-${id}.html">
-<meta property="og:title" content="${m.title} · 통합사회 GIS 지도">
+<meta property="og:title" content="${m.title} | Geographia">
 <meta property="og:description" content="${m.q.replace(/"/g, '&quot;')}">
 <meta property="og:url" content="https://nyuheatgis.com/map-${id}.html">
 <meta property="og:type" content="website">

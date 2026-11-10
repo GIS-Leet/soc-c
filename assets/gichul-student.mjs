@@ -1,8 +1,8 @@
 // 통합사회 기출 문항(gichul.html) — Desk 「학생용 공개」가 올린 data/gichul/index.json 과 문항 그림을 단원별 또는 시험별(학년도 › 시행 › 학년)로 보여 준다.
 // 목록에서 풀어 보기(번호 고르기 → 정답 · 풀이), 한 문항씩 풀기(전체 화면, 키보드 1~5 · ← →). 분류표는 data/gichul-taxonomy.json(Desk 와 같은 것).
 import * as G from './gichul.mjs?v=7adfbb60';
-import { GEO_UNITS } from './gichul-publish.mjs?v=ada1f9ee';
-import { $, esc, params, setParams, shareButton } from './map-kit.mjs?v=affb9c7a';
+import { GEO_UNITS } from './gichul-publish.mjs?v=e224c58f';
+import { $, esc, params, setParams, shareButton } from './map-kit.mjs?v=da9cb168';
 
 
 const st = { view: 'unit', tag: '', exam: '', type: '', solve: null };   // view: 'unit' 단원별 · 'exam' 시험별(exam = 시험 제목)
@@ -15,7 +15,7 @@ const examOf = (it) => D.exams[it.e];
 const examIndex = (title) => D.exams.findIndex((e) => e.title === title);
 const examItems = (title) => { const i = examIndex(title); return D.items.filter((it) => it.e === i).sort((a, b) => a.n - b.n); };
 const examName = (e) => e.title.replace(/\s*통합사회$/, '');
-const examShort = (e) => [e.exam, e.grade].filter(Boolean).join(' · ');
+const examShort = (e) => [e.exam, e.grade].filter(Boolean).join(', ');
 function examYears() {
   const years = new Map();
   D.exams.forEach((e) => { if (!years.has(e.year)) years.set(e.year, []); years.get(e.year).push(e); });
@@ -68,14 +68,14 @@ function notesHtml(it) {
   const kinds = [...(it.c || []).map(leaf), ...(it.d || []), ...(it.o || [])];
   return `${it.ans ? `<p class="gx-right">정답 <b>${it.ans}번</b></p>` : ''}
     ${rows ? `<dl class="gx-notes">${rows}</dl>` : '<p class="gx-none">이 문항에는 풀이 메모가 아직 없습니다.</p>'}
-    <p class="gx-kind"><span>분류</span>${esc(kinds.join(' · '))}</p>`;
+    <p class="gx-kind"><span>분류</span>${esc(kinds.join(', '))}</p>`;
 }
 function choicesHtml(it, idx) {
   if (!it.ans) return '';
   return `<div class="gx-choices" role="group" aria-label="답 고르기">${[1, 2, 3, 4, 5].map((k) => `<button type="button" data-pick="${k}" data-i="${idx}" aria-label="${k}번 고르기">${k}</button>`).join('')}</div>`;
 }
 // 문항 머리의 작은 글씨 — 단원별에서는 어느 시험인지, 시험별에서는 어느 단원인지
-const sourceOf = (it) => inExam() ? [...new Set((it.c || []).map(leaf))].join(' · ') : examOf(it).title;
+const sourceOf = (it) => inExam() ? [...new Set((it.c || []).map(leaf))].join(', ') : examOf(it).title;
 function itemHtml(it, idx, pos = 9) {
   const e = examOf(it);
   return `<article class="gx-item" id="q-${idx}" data-i="${idx}">
@@ -96,11 +96,11 @@ function render() {
   const types = [...new Set(all.flatMap((it) => it.d || []))];
   if (st.type && !types.includes(st.type)) st.type = '';
   $('#gxHead').innerHTML = `<h2>${esc(headName())}</h2>
-    <p>${list.length}문항${st.type ? ` · 자료 「${esc(st.type)}」` : ''}</p>
+    <p>${list.length}문항${st.type ? `, 자료 「${esc(st.type)}」` : ''}</p>
     ${types.length > 1 ? `<div class="gx-types" role="group" aria-label="자료 유형"><button type="button" class="opt" data-type="" aria-pressed="${!st.type}">모두</button>${types.map((t) => `<button type="button" class="opt" data-type="${esc(t)}" aria-pressed="${st.type === t}">${esc(t)}</button>`).join('')}</div>` : ''}
     <div class="gx-tools"><button type="button" class="opt gx-solvebtn" id="gxSolve" ${list.length ? '' : 'disabled'}>한 문항씩 풀기</button><button type="button" class="share-btn" id="gxShare">공유</button></div>`;
   $('#gxList').innerHTML = list.map((it, k) => itemHtml(it, D.items.indexOf(it), k)).join('') || `<p class="gx-empty">이 ${inExam() ? '시험' : '단원'}에는 아직 문항이 없습니다.</p>`;
-  shareButton($('#gxShare'), () => location.href, () => `통합사회 기출 · ${headName()}`);
+  shareButton($('#gxShare'), () => location.href, () => `통합사회 기출, ${headName()}`);
   setParams(inExam() ? { v: 'exam', x: st.exam, t: st.type } : { u: st.tag, t: st.type });
 }
 
@@ -161,7 +161,7 @@ async function main() {
   st.type = p.get('t') || '';
   st.exam = examIndex(p.get('x') || '') >= 0 ? p.get('x') : D.exams[0].title;
   st.view = p.get('v') === 'exam' ? 'exam' : 'unit';
-  $('#gxMade').textContent = `${D.items.length}문항 · 시험 ${D.exams.length}회분 · ${new Date(D.made).toLocaleDateString('ko-KR')} 정리`;
+  $('#gxMade').textContent = `${D.items.length}문항, 시험 ${D.exams.length}회분, ${new Date(D.made).toLocaleDateString('ko-KR')} 정리`;
   render();
 
   document.addEventListener('click', (ev) => {

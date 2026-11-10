@@ -26,7 +26,7 @@
 }
 .insight-panel h2 {
   font-size: var(--sim-font-meta);
-  color: var(--st-accent-ink);
+  color: var(--st-label-2);
   margin-bottom: var(--st-sp-2);
 }
 :root[data-theme="dark"] .preset-row [aria-pressed="true"],
@@ -429,7 +429,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .experiment-go {
   display: inline-flex;
-  color: var(--st-accent-ink);
+  color: var(--st-label-3);
   margin-top: var(--st-sp-3);
   font-size: var(--sim-font-meta);
 }
@@ -438,11 +438,11 @@ input[type="range"]::-moz-range-thumb {
   margin-top: var(--st-sp-8);
   padding: var(--st-sp-6) 0;
 }
-.guide-steps {
-  display: flex;
-  gap: var(--st-sp-8);
-  margin-top: var(--st-sp-4);
+.directory-guide p {
+  max-width: 62ch;
+  margin-top: var(--st-sp-3);
   font-size: var(--sim-font-row);
+  line-height: 1.75;
   color: var(--st-label-2);
 }
 .presentation-mode .lab-workspace {
@@ -467,9 +467,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .experiment-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .guide-steps {
-    flex-direction: column;
   }
   .experiment-card {
     grid-template-columns: var(--sim-thumbnail-mobile) minmax(0, 1fr);

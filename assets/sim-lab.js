@@ -185,7 +185,7 @@
       const item = document.createElement("div");
       item.className = "snapshot";
       const title = document.createElement("b");
-      title.textContent = `관찰 ${i + 1} · ${entry.title}`;
+      title.textContent = `관찰 ${i + 1} (${entry.title})`;
       item.append(
         title,
         document.createElement("br"),
@@ -197,7 +197,7 @@
   $("#captureState")?.addEventListener("click", () => {
     const values = $$("[data-reading]")
       .map((el) => `${el.dataset.reading} ${el.textContent.trim()}`)
-      .join(" · ");
+      .join(", ");
     const title = $("[data-state-title]")?.textContent.trim() || "현재 조건";
     if (snapshots.length === 2) snapshots.shift();
     snapshots.push({ title, values });
@@ -368,7 +368,7 @@
         ].filter(Boolean);
         const note =
           (names.length
-            ? `지금 고른 조건(${[...new Set(names)].join(" · ")})이 주소에 들어 있습니다.`
+            ? `지금 고른 조건(${[...new Set(names)].join(", ")})이 주소에 들어 있습니다.`
             : "처음 조건 그대로입니다. 조건을 바꾸면 그 상태가 주소에 담깁니다.") +
           (page === "terrain" ? " 직접 깎고 쌓은 지형은 담기지 않습니다." : "");
         const { openShare } = await import("./share-link.mjs");

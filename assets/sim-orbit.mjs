@@ -163,10 +163,10 @@ for (let i = 0; i < 12; i++) {
   );
 }
 for (const [m, str] of [
-  [3, "3월 · 춘분"],
-  [6, "6월 · 하지"],
-  [9, "9월 · 추분"],
-  [12, "12월 · 동지"],
+  [3, "3월 춘분"],
+  [6, "6월 하지"],
+  [9, "9월 추분"],
+  [12, "12월 동지"],
 ]) {
   const t = Math.PI - ((m - 6) * Math.PI) / 6,
     l = label(str, 10);
@@ -221,7 +221,7 @@ let orbitMonth = 6,
 const observation = document.createElement("section");
 observation.className = "control-panel research-extra";
 observation.innerHTML =
-  '<div class="panel-heading"><h2>시각에 따른 태양 고도</h2><span class="panel-no">관찰</span></div><div class="field-label"><label for="solarHour">태양시</label><output id="solarHourValue">12:00</output></div><input id="solarHour" type="range" min="0" max="24" step=".25" value="12"><div class="metric-grid"><div class="metric"><span>현재 태양 고도</span><strong id="hourAltitude"></strong></div><div class="metric"><span>일평균 일사 · 대기권 밖</span><strong id="dailySolar"></strong></div></div><canvas id="dayCurve" role="img" aria-label="태양시에 따른 태양 고도 곡선"></canvas><p class="note-caption">태양시 12시는 남중 시각입니다. 시계의 12시와 다릅니다. 주황 점은 선택한 태양시의 가상 관찰점입니다.</p><details><summary>12개월 계산 표</summary><div class="comparison-scroll"><table class="annual-data" id="orbitTable"></table></div></details>';
+  '<div class="panel-heading"><h2>시각에 따른 태양 고도</h2><span class="panel-no">관찰</span></div><div class="field-label"><label for="solarHour">태양시</label><output id="solarHourValue">12:00</output></div><input id="solarHour" type="range" min="0" max="24" step=".25" value="12"><div class="metric-grid"><div class="metric"><span>현재 태양 고도</span><strong id="hourAltitude"></strong></div><div class="metric"><span>대기권 밖 일평균 일사</span><strong id="dailySolar"></strong></div></div><canvas id="dayCurve" role="img" aria-label="태양시에 따른 태양 고도 곡선"></canvas><p class="note-caption">태양시 12시는 남중 시각입니다. 시계의 12시와 다릅니다. 주황 점은 선택한 태양시의 가상 관찰점입니다.</p><details><summary>12개월 계산 표</summary><div class="comparison-scroll"><table class="annual-data" id="orbitTable"></table></div></details>';
 document.querySelector(".lab-controls").append(observation);
 const observerPoint = new THREE.Mesh(
   new THREE.SphereGeometry(1.7, 16, 12),
@@ -455,7 +455,7 @@ function drawFlat(ctx, w, h) {
   ctx.stroke();
   ctx.fillStyle = "#e3e8cf";
   ctx.font = "14px sans-serif";
-  ctx.fillText("2D 공전 모형 · 축의 방향은 유지됩니다", 24, 35);
+  ctx.fillText("2D 공전 모형(축의 방향은 유지됩니다)", 24, 35);
   ctx.fillText(
     "선택 위도의 낮 길이와 태양 고도는 수치 패널에서 비교하세요",
     24,

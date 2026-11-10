@@ -1,6 +1,6 @@
 // 도시 · 인구 변화 실험(ai_dashboard.html) — 두 실험 사이를 고르는 탭. 고른 탭은 주소(?t=pop)에 남긴다.
 // 실험마다 처음 열 때 한 번만 자료를 불러 그린다: assets/dashboard-land.mjs · assets/dashboard-pop.mjs
-import { $, $$, params } from './map-kit.mjs?v=affb9c7a';
+import { $, $$, params } from './map-kit.mjs?v=da9cb168';
 
 const VIEWS = {
   land: { el: '#landView', load: () => import('./dashboard-land.mjs') },

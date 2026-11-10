@@ -83,8 +83,8 @@ async function gh(token, url, opt = {}) {
   const r = await fetch(url, { ...opt, headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opt.headers || {}) } });
   if (r.status === 404 && !opt.method) return null;
   if (!r.ok) {
-    const why = r.status === 403 || r.status === 404 ? ' — Desk 에 넣은 GitHub 토큰에 공개 저장소(soc-c) 쓰기 권한이 있어야 합니다'
-      : r.status === 422 ? ' — 그사이 저장소에 새 커밋이 올라왔습니다. 한 번 더 눌러 주세요' : '';
+    const why = r.status === 403 || r.status === 404 ? '. Desk 에 넣은 GitHub 토큰에 공개 저장소(soc-c) 쓰기 권한이 있어야 합니다'
+      : r.status === 422 ? '. 그사이 저장소에 새 커밋이 올라왔습니다. 한 번 더 눌러 주세요' : '';
     throw new Error(`GitHub ${r.status}${why}`);
   }
   return r.status === 204 ? null : r.json();
@@ -98,7 +98,7 @@ const canvasBlob = (cv) => new Promise((ok, no) => cv.toBlob((b) => (b ? ok(b) :
  */
 export async function publish({ data, token, repo = 'GIS-Leet/soc-c', branch = 'main', pdfOf, renderParts, onProgress = () => {} }) {
   const pub = buildPublic(data);
-  if (!pub.items.length) throw new Error('공개할 문항이 없습니다 — 통합사회 시험의 지리 단원에서 개념 분류까지 확인(저장)한 문항만 올라갑니다.');
+  if (!pub.items.length) throw new Error('공개할 문항이 없습니다. 통합사회 시험의 지리 단원에서 개념 분류까지 확인(저장)한 문항만 올라갑니다.');
   onProgress('지금 공개된 목록을 확인하는 중…');
   const ref = await gh(token, api(repo, `git/ref/heads/${branch}`));
   const head = await gh(token, api(repo, `git/commits/${ref.object.sha}`));
@@ -131,7 +131,7 @@ export async function publish({ data, token, repo = 'GIS-Leet/soc-c', branch = '
   onProgress('저장소에 올리는 중…');
   const t = await gh(token, api(repo, 'git/trees'), { method: 'POST', body: JSON.stringify({ base_tree: head.tree.sha, tree }) });
   const c = await gh(token, api(repo, 'git/commits'), { method: 'POST', body: JSON.stringify({
-    message: `기출 문항 학생용 공개: 통합사회 지리 단원 ${pub.items.length}문항(새 그림 ${rendered} · 지움 ${gone.length})`, tree: t.sha, parents: [head.sha] }) });
+    message: `기출 문항 학생용 공개: 통합사회 지리 단원 ${pub.items.length}문항(새 그림 ${rendered}, 지움 ${gone.length})`, tree: t.sha, parents: [head.sha] }) });
   await gh(token, api(repo, `git/refs/heads/${branch}`), { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) });
   return { items: pub.items.length, rendered, reused, removed: gone.length, commit: c.sha };
 }

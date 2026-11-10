@@ -1,7 +1,7 @@
 // 도시 · 인구 변화 실험 — 「미래 인구 실험」. 합계 출산율 · 기대 수명 · 순이동을 정하면 2023년 인구에서 2073년까지 한 해씩 계산한다.
 // 계산: assets/dashboard-cohort.mjs(코호트 요인법). 자료: data/dashboard/pop.json(유엔 WPP 2024, scripts/build-dashboard-pop.py).
 // 견주는 선: 같은 WPP 2024의 중위 추계(점선)와 1960~2022 추정 인구(흐린 선).
-import { $, $$, esc, fmt, tips, params, setParams, shareButton } from './map-kit.mjs?v=affb9c7a';
+import { $, $$, esc, fmt, tips, params, setParams, shareButton } from './map-kit.mjs?v=da9cb168';
 import { project, lifeTable, fiveYear } from './dashboard-cohort.mjs?v=df93c970';
 
 const SERIES = [
@@ -60,7 +60,7 @@ function lineChart() {
   const rows = [...D.past.map((p) => ({ y: p.y, g: p.g, kind: 'past' })), ...run.map((p, k) => ({ y: p.y, g: p.g, w: D.wpp[k]?.g, kind: k ? 'run' : 'base' }))];
   const bw = (W - l - r) / (x1 - x0);
   for (const p of rows) {
-    const lines = [p.kind === 'past' ? `${p.y}년 (추정)` : p.kind === 'base' ? `${p.y}년 (계산의 시작)` : `${p.y}년 — 이 실험`];
+    const lines = [p.kind === 'past' ? `${p.y}년 (추정)` : p.kind === 'base' ? `${p.y}년 (계산의 시작)` : `${p.y}년 (이 실험)`];
     for (const s of SERIES) lines.push(`${s.name} ${man(p.g[s.i])}만 명${p.kind === 'run' && p.w ? ` (유엔 중위 ${man(p.w[s.i])}만)` : ''}`);
     g += `<rect class="cg-hit pp-hit" x="${X(p.y) - bw / 2}" y="${t}" width="${bw}" height="${H - t - b}" data-y="${p.y}" data-tip="${esc(lines.join('|'))}"/>`;
   }
@@ -84,7 +84,7 @@ function pyramid() {
     const y = t + (20 - k) * rowH;
     const age = k === 20 ? '100+' : `${k * 5}~${k * 5 + 4}`;
     if (k % 2 === 0) g += `<text class="cg-tick" x="${W / 2}" y="${y + rowH / 2 + 4}" text-anchor="middle">${k === 20 ? '100+' : k * 5}</text>`;
-    const tip = `${age}세|${st.y}년 남 ${man(Z.m[k])}만 · 여 ${man(Z.f[k])}만|${D.base_year}년 남 ${man(A.m[k])}만 · 여 ${man(A.f[k])}만`;
+    const tip = `${age}세|${st.y}년 남 ${man(Z.m[k])}만, 여 ${man(Z.f[k])}만|${D.base_year}년 남 ${man(A.m[k])}만, 여 ${man(A.f[k])}만`;
     g += `<g data-tip="${esc(tip)}"><rect class="cg-hit" x="0" y="${y}" width="${W}" height="${rowH}"/>
       <rect class="pp-m" x="${XL(Z.m[k])}" y="${y + 1.5}" width="${XL(0) - XL(Z.m[k])}" height="${rowH - 3}" rx="2"/>
       <rect class="pp-f" x="${XR(0)}" y="${y + 1.5}" width="${XR(Z.f[k]) - XR(0)}" height="${rowH - 3}" rx="2"/>
@@ -129,7 +129,7 @@ function draw() {
   run = project(D, { tfr: st.tfr, e0End: st.e0, netmig: st.mig });
   $('#ppLine').innerHTML = lineChart();
   $('#ppPyr').innerHTML = pyramid();
-  $('#ppPyrH').textContent = `인구 피라미드 — ${D.base_year}년과 ${st.y}년`;
+  $('#ppPyrH').textContent = `${D.base_year}년과 ${st.y}년의 인구 피라미드`;
   $('#ppTable').innerHTML = table();
   $('#ppWhy').innerHTML = why();
   $('#ppTfr').value = st.tfr; $('#ppTfrO').textContent = fmt(st.tfr, 2) + '명';
@@ -160,7 +160,7 @@ export async function main(el) {
   st.y = num('y', D.base_year + 1, D.end_year) ?? st.y;
   const wEnd = D.wpp.at(-1);
   el.innerHTML = `
-    <p class="db-lead">합계 출산율 · 기대 수명 · 순이동을 정하면 ${D.base_year}년 인구에서 시작해 ${D.end_year}년까지 한 해씩 계산합니다.
+    <p class="db-lead">합계 출산율, 기대 수명, 순이동을 정하면 ${D.base_year}년 인구에서 시작해 ${D.end_year}년까지 한 해씩 계산합니다.
       <small>미래를 맞히는 예측이 아니라, 정한 가정이 그대로 이어질 때 나오는 결과입니다.</small></p>
     <div class="mk-stage mk-stage--right">
       <section class="mk-panel mk-tiphost">
@@ -172,9 +172,9 @@ export async function main(el) {
       <aside class="mk-panel" aria-label="가정 정하기">
         <h2>가정</h2>
         <div class="mk-tools" id="ppPresets">${presets().map((p) => `<button type="button" class="opt" data-p="${p.id}">${esc(p.name)}</button>`).join('')}</div>
-        <div class="mk-field"><label for="ppTfr"><span>합계 출산율 <small class="pp-hint">${D.base_year}년 ${fmt(D.tfr, 2)}명 · 해마다 같음</small></span><output id="ppTfrO"></output></label><input type="range" id="ppTfr" min="0.5" max="2.5" step="0.01"></div>
-        <div class="mk-field"><label for="ppE0"><span>${D.end_year}년 기대 수명 <small class="pp-hint">${D.base_year}년 남녀 평균 ${fmt(e0Base, 1)}세 · 고르게 바뀜</small></span><output id="ppE0O"></output></label><input type="range" id="ppE0" min="75" max="95" step="0.1"></div>
-        <div class="mk-field"><label for="ppMig"><span>한 해 순이동 <small class="pp-hint">들어온 사람 − 나간 사람 · ${D.base_year}년 ${fmt(D.netmig / 10, 1)}만 명</small></span><output id="ppMigO"></output></label><input type="range" id="ppMig" min="-100" max="400" step="1"></div>
+        <div class="mk-field"><label for="ppTfr"><span>합계 출산율 <small class="pp-hint">${D.base_year}년 ${fmt(D.tfr, 2)}명, 해마다 같음</small></span><output id="ppTfrO"></output></label><input type="range" id="ppTfr" min="0.5" max="2.5" step="0.01"></div>
+        <div class="mk-field"><label for="ppE0"><span>${D.end_year}년 기대 수명 <small class="pp-hint">${D.base_year}년 남녀 평균 ${fmt(e0Base, 1)}세, 고르게 바뀜</small></span><output id="ppE0O"></output></label><input type="range" id="ppE0" min="75" max="95" step="0.1"></div>
+        <div class="mk-field"><label for="ppMig"><span>한 해 순이동 <small class="pp-hint">들어온 사람 − 나간 사람, ${D.base_year}년 ${fmt(D.netmig / 10, 1)}만 명</small></span><output id="ppMigO"></output></label><input type="range" id="ppMig" min="-100" max="400" step="1"></div>
         <div class="mk-field"><label for="ppY"><span>볼 해</span><output id="ppYO"></output></label><input type="range" id="ppY" min="${D.base_year + 1}" max="${D.end_year}" step="1"></div>
         <div class="mk-why" id="ppWhy" aria-live="polite"></div>
         <div class="mk-tools"><button type="button" class="share-btn" id="ppShare">공유</button></div>
@@ -187,16 +187,16 @@ export async function main(el) {
     <section class="mk-panel db-row">
       <h2>생각해 볼 것</h2>
       <ol class="mk-steps">
-        <li>다른 값은 그대로 두고 합계 출산율만 ${fmt(D.tfr, 2)}명에서 1.3명으로 바꾸어 보세요. 2050년의 총인구와 65세 이상 인구는 각각 얼마나 달라지나요? 65세 이상이 거의 그대로인 까닭은 무엇인가요?</li>
+        <li>다른 값은 그대로 두고 합계 출산율만 ${fmt(D.tfr, 2)}명에서 1.3명으로 바꾸어 보세요. 2050년의 총인구와 65세 이상 인구는 각각 얼마나 달라지나요? 65세 이상이 거의 그대로인 이유는 무엇인가요?</li>
         <li>순이동을 0명과 +30만 명으로 놓고 15~64세 인구를 견주어 보세요. 이동해 오는 사람은 주로 몇 살인가요?</li>
-        <li>기대 수명만 늘리면 피라미드의 어느 부분이 넓어지나요? 그래도 총인구가 계속 줄어드는 까닭은 무엇인가요?</li>
-        <li>점선(유엔 중위 추계)과 이 실험의 선이 벌어지는 까닭을 두 계산의 가정으로 설명해 보세요.</li>
+        <li>기대 수명만 늘리면 피라미드의 어느 부분이 넓어지나요? 그래도 총인구가 계속 줄어드는 이유는 무엇인가요?</li>
+        <li>점선(유엔 중위 추계)과 이 실험의 선이 벌어지는 이유를 두 계산의 가정으로 설명해 보세요.</li>
       </ol>
     </section>
     <footer class="mk-source">
-      <p><b>자료</b> 국제연합(UN) 경제사회국 인구부, 「세계 인구 전망 2024(World Population Prospects 2024)」, CC BY 3.0 IGO — 대한민국 ${D.base_year}년 7월 1일 한 살 · 성별 인구, ${D.base_year}년 남녀 생명표, ${D.base_year}년 나이별 출산 몫, 출생 성비(여아 100명당 남아 ${fmt(D.srb, 1)}명), 비교용 중위 추계와 1960~2022년 추정 인구. 2026년 10월 20일에 받았습니다.</p>
-      <p><b>계산</b> 코호트 요인법입니다. 해마다 ① 나이마다 인구에 생명표의 생존율을 곱해 한 살 올리고, ② 15~49세 여성 수에 나이별 출산율(합계 출산율 × ${D.base_year}년 나이별 몫)을 곱해 출생아를 구한 뒤 출생 성비로 남녀를 나누고, ③ 순이동을 나이 · 성별로 나누어 더합니다. 기대 수명은 ${D.base_year}년 생명표의 사망 확률을 같은 비율로 낮추거나 높여 맞춥니다. 순이동의 나이 · 성별 몫은 WPP 추정 인구에서 ${D.mig_years[0]}~${D.mig_years.at(-1)}년에 생존만으로 설명되지 않는 차이를 평균해 얻었습니다(20대가 가장 많음). 기준 그대로 한 해를 계산한 ${D.base_year + 1}년 총인구는 유엔 중위 추계와 0.1% 안에서 맞습니다. 만든 방법: scripts/build-dashboard-pop.py, 계산: assets/dashboard-cohort.mjs.</p>
-      <p><b>한계</b> 유엔 인구는 우리나라에 사는 외국인까지 넣은 7월 1일 인구라, 국가데이터처의 주민등록 인구 · 장래인구추계와 값이 다릅니다. 출산율 · 순이동은 해마다 같고, 나이별 출산 몫과 이동하는 사람의 나이는 바뀌지 않는다고 가정했습니다. 실제로는 경제 · 정책 · 결혼과 같은 변화에 따라 세 값이 해마다 달라집니다.</p>
+      <p><b>자료</b> 국제연합(UN) 경제사회국 인구부, 「세계 인구 전망 2024(World Population Prospects 2024)」, CC BY 3.0 IGO: 대한민국 ${D.base_year}년 7월 1일 한 살과 성별로 나눈 인구, ${D.base_year}년 남녀 생명표, ${D.base_year}년 나이별 출산 몫, 출생 성비(여아 100명당 남아 ${fmt(D.srb, 1)}명), 비교용 중위 추계와 1960~2022년 추정 인구. 2026년 10월 20일에 받았습니다.</p>
+      <p><b>계산</b> 코호트 요인법입니다. 해마다 ① 나이마다 인구에 생명표의 생존율을 곱해 한 살 올리고, ② 15~49세 여성 수에 나이별 출산율(합계 출산율 × ${D.base_year}년 나이별 몫)을 곱해 출생아를 구한 뒤 출생 성비로 남녀를 나누고, ③ 순이동을 나이와 성별로 나누어 더합니다. 기대 수명은 ${D.base_year}년 생명표의 사망 확률을 같은 비율로 낮추거나 높여 맞춥니다. 순이동의 나이와 성별 몫은 WPP 추정 인구에서 ${D.mig_years[0]}~${D.mig_years.at(-1)}년에 생존만으로 설명되지 않는 차이를 평균해 얻었습니다(20대가 가장 많음). 기준 그대로 한 해를 계산한 ${D.base_year + 1}년 총인구는 유엔 중위 추계와 0.1% 안에서 맞습니다. 만든 방법: scripts/build-dashboard-pop.py, 계산: assets/dashboard-cohort.mjs.</p>
+      <p><b>한계</b> 유엔 인구는 우리나라에 사는 외국인까지 넣은 7월 1일 인구라, 국가데이터처의 주민등록 인구나 장래인구추계와 값이 다릅니다. 출산율과 순이동은 해마다 같고, 나이별 출산 몫과 이동하는 사람의 나이는 바뀌지 않는다고 가정했습니다. 실제로는 경제, 정책, 결혼과 같은 변화에 따라 세 값이 해마다 달라집니다.</p>
     </footer>`;
   injectStyle();
   tips(el);
@@ -211,7 +211,7 @@ export async function main(el) {
     const h = e.target.closest('.pp-hit');
     if (h && Number(h.dataset.y) > D.base_year) { st.y = Number(h.dataset.y); draw(); }
   });
-  shareButton($('#ppShare'), () => location.href, () => `합계 출산율 ${fmt(st.tfr, 2)}명 · ${D.end_year}년 기대 수명 ${fmt(st.e0, 1)}세 · 순이동 ${fmt(st.mig / 10, 1)}만 명`);
+  shareButton($('#ppShare'), () => location.href, () => `합계 출산율 ${fmt(st.tfr, 2)}명, ${D.end_year}년 기대 수명 ${fmt(st.e0, 1)}세, 순이동 ${fmt(st.mig / 10, 1)}만 명`);
   draw();
   let rt;
   addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!root.hidden) draw(); }, 160); });

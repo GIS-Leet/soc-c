@@ -25,7 +25,7 @@ renderMotionButton();
 const researchPanel = document.createElement("section");
 researchPanel.className = "control-panel research-extra";
 researchPanel.innerHTML =
-  '<div class="panel-heading"><h2>시드와 사면 완화</h2><span class="panel-no">탐구</span></div><label for="terrainSeed">지형 시드</label><input type="number" id="terrainSeed" min="1" max="999999" step="1" value="2026"><div class="action-btns"><button id="applySeed" class="secondary-btn">이 시드로 만들기</button><button id="planView" class="secondary-btn">위에서 보기</button></div><div class="action-btns"><button id="undoTerrain" class="secondary-btn" disabled>실행 취소</button><button id="redoTerrain" class="secondary-btn" disabled>다시 실행</button></div><div class="layer-switch"><label for="contourToggle">등고선 · 높이 5단위 간격</label><input type="checkbox" id="contourToggle"></div><button class="secondary-btn" id="smoothTerrain">사면 완화 10회</button><p class="note-caption">이웃 셀 사이의 높이를 교환합니다. 닫힌 영역에서 물질의 총량을 보존하는 단순 사면 모형입니다.</p><div class="metric-grid"><div class="metric"><span>비고</span><strong id="reliefValue"></strong></div><div class="metric"><span>평균 경사</span><strong id="slopeMetric"></strong></div></div><p id="massBalance" role="status" class="note-caption">높이·거리는 모형 단위입니다.</p>';
+  '<div class="panel-heading"><h2>시드와 사면 완화</h2><span class="panel-no">탐구</span></div><label for="terrainSeed">지형 시드</label><input type="number" id="terrainSeed" min="1" max="999999" step="1" value="2026"><div class="action-btns"><button id="applySeed" class="secondary-btn">이 시드로 만들기</button><button id="planView" class="secondary-btn">위에서 보기</button></div><div class="action-btns"><button id="undoTerrain" class="secondary-btn" disabled>실행 취소</button><button id="redoTerrain" class="secondary-btn" disabled>다시 실행</button></div><div class="layer-switch"><label for="contourToggle">등고선(높이 5단위 간격)</label><input type="checkbox" id="contourToggle"></div><button class="secondary-btn" id="smoothTerrain">사면 완화 10회</button><p class="note-caption">이웃 셀 사이의 높이를 교환합니다. 닫힌 영역에서 물질의 총량을 보존하는 단순 사면 모형입니다.</p><div class="metric-grid"><div class="metric"><span>비고</span><strong id="reliefValue"></strong></div><div class="metric"><span>평균 경사</span><strong id="slopeMetric"></strong></div></div><p id="massBalance" role="status" class="note-caption">높이·거리는 모형 단위입니다.</p>';
 document.querySelector(".lab-controls").append(researchPanel);
 const keyboardPanel = document.createElement("div");
 keyboardPanel.className = "research-extra";
@@ -182,7 +182,7 @@ document.querySelectorAll(".tool-btn[data-tool]").forEach((btn) => {
     if (currentTool === "section") {
       guideBadge.innerHTML = `${svgScissors} <span style="color:var(--accent);">지도 위에 선을 그어 단면도를 추출하세요</span>`;
     } else {
-      guideBadge.innerHTML = `${svgPointer} <span>드래그: 지형 조작 · 시점 회전 도구로 각도 변경</span>`;
+      guideBadge.innerHTML = `${svgPointer} <span>드래그: 지형 조작, 시점 회전 도구로 각도 변경</span>`;
     }
   };
 });
@@ -882,7 +882,7 @@ document.getElementById("smoothTerrain").onclick = () => {
   document.getElementById("massBalance").textContent =
     "높이 합 변화: " +
     (after - sum).toExponential(2) +
-    " · 닫힌 영역의 부동소수점 오차";
+    ", 닫힌 영역의 부동소수점 오차";
 };
 function validateExtra(data) {
   return (
@@ -948,7 +948,7 @@ function drawFlat(ctx, w, h) {
   ctx.fillRect(0, 0, w, 45);
   ctx.fillStyle = "#edf2d5";
   ctx.font = "13px sans-serif";
-  ctx.fillText("2D 평면 고도 · 밝을수록 높은 땅 / 파랑은 수면 아래", 16, 28);
+  ctx.fillText("2D 평면 고도(밝을수록 높은 땅 / 파랑은 수면 아래)", 16, 28);
 }
 Lab.register({
   fallback: drawFlat,

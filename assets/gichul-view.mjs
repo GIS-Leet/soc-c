@@ -1,8 +1,8 @@
 // Desk 「기출」 뷰 — 진도·이어서 분류·PDF 추가(선택·끌어다 놓기)·분류(문항 + 3축 태그)·단원별 보기(풀이 화면)·시험·검색(인쇄)·통계. 데이터는 앱과 같은 desk/gichul · GitHub 기출/
 import * as G from './gichul.mjs?v=7adfbb60';
 import { openPdf, prepare, renderParts } from './gichul-pdf.mjs?v=39264993';
-import { sheetHtml, openSheetDialog } from './gichul-sheet.mjs?v=bfeed7aa';
-import { summary, publish } from './gichul-publish.mjs?v=ada1f9ee';
+import { sheetHtml, openSheetDialog } from './gichul-sheet.mjs?v=8bb93075';
+import { summary, publish } from './gichul-publish.mjs?v=e224c58f';
 
 const FOLDER = '기출', PDF_CACHE = 'gichul-pdf-v1';
 const AX = Object.fromEntries(G.AXES);
@@ -57,7 +57,7 @@ export function mountGichul(root, fb) {
   async function start() {
     if (S.started) return; S.started = true;
     try { S.tax = G.parseTaxonomy(await (await fetch('data/gichul-taxonomy.json', { cache: 'no-cache' })).json()); }
-    catch { S.tax = { concepts: [], data: [], errors: [] }; status('분류표를 불러오지 못했습니다 — 새로 고침해 주세요.', true); }
+    catch { S.tax = { concepts: [], data: [], errors: [] }; status('분류표를 불러오지 못했습니다. 새로 고침해 주세요.', true); }
     try { const g = (await get(ref(db, 'desk/settings/github'))).val() || {}; if (g.token) S.gh = { token: g.token, repo: g.repo || 'GIS-Leet/soc-c-private', publicRepo: g.publicRepo || 'GIS-Leet/soc-c' }; } catch {}
     onValue(ref(db, 'desk/gichul'), snap => {
       S.data = G.parseData(snap.val());
@@ -133,7 +133,7 @@ export function mountGichul(root, fb) {
         <div class="gc-q"><div class="gc-zoom"><button class="btn-sub" data-z="-1" title="작게">−</button><button class="btn-sub" data-z="1" title="크게">+</button></div><div class="gc-img" id="gcImg"><div class="gc-ph big"></div></div></div>
         <div class="gc-side">
           <div class="gc-head"><b>${it.number}번</b>${it.pts != null ? `<span>${it.pts}점</span>` : ''}<em>${esc(exam?.title || '')}</em></div>
-          ${G.pending(it) ? '<p class="gc-pending">1차 분류 · 검증 전 — 확인하고 저장하면 검증됨</p>' : ''}
+          ${G.pending(it) ? '<p class="gc-pending">1차 분류, 검증 전(확인하고 저장하면 검증됨)</p>' : ''}
           <div class="gc-chips" id="gcChips"></div>
           <nav class="desk-views gc-axis" id="gcAxis" style="display:flex;">${G.AXES.map(([a, l]) => `<button data-a="${a}" class="${S.axis === a ? 'on' : ''}">${a === 'x' ? '정보' : l}<em></em></button>`).join('')}</nav>
           <div class="gc-pane" id="gcPane"></div>
@@ -173,7 +173,7 @@ export function mountGichul(root, fb) {
       el.innerHTML = `
         <label class="gc-f"><span>정답</span><select id="gcAns"><option value="">모름</option>${[1, 2, 3, 4, 5].map(n => `<option value="${n}" ${w.ans === n ? 'selected' : ''}>${'①②③④⑤'[n - 1]}</option>`).join('')}</select></label>
         <label class="gc-f"><span>배점</span><select id="gcPts"><option value="">모름</option>${[1.5, 2, 2.5, 3].map(n => `<option value="${n}" ${w.pts === n ? 'selected' : ''}>${n}점</option>`).join('')}</select></label>
-        <label class="gc-f"><span>기타 태그</span><input id="gcX" placeholder="쉼표로 구분 — 예: 킬러, 수업 예시" value="${esc((w.tags.x || []).filter(t => t !== G.PENDING).join(', '))}"></label>
+        <label class="gc-f"><span>기타 태그</span><input id="gcX" placeholder="쉼표로 구분(예: 킬러, 수업 예시)" value="${esc((w.tags.x || []).filter(t => t !== G.PENDING).join(', '))}"></label>
         <label class="gc-f"><span>메모</span><textarea id="gcMemo" rows="5" placeholder="풀이 요점·수업에서 쓸 곳">${esc(w.memo)}</textarea></label>`;
       $('#gcAns').onchange = e => { S.work.ans = e.target.value ? Number(e.target.value) : null; };
       $('#gcPts').onchange = e => { S.work.pts = e.target.value ? Number(e.target.value) : null; };
@@ -215,7 +215,7 @@ export function mountGichul(root, fb) {
     save(S.work);
     const id = S.work.id, i = S.data.items.findIndex(x => x.id === id);
     const next = S.data.items.slice(i + 1).find(x => !G.verified(x)) ?? S.data.items.find(x => !G.verified(x) && x.id !== id) ?? S.data.items[(i + 1) % S.data.items.length];
-    S.cur = next.id; S.work = null; status('저장했습니다 · ' + id.split('/').pop() + '번'); setTimeout(() => status(''), 1500);
+    S.cur = next.id; S.work = null; status('저장했습니다: ' + id.split('/').pop() + '번'); setTimeout(() => status(''), 1500);
     renderTag();
   }
   document.addEventListener('keydown', e => {
@@ -240,11 +240,11 @@ export function mountGichul(root, fb) {
         <div class="gc-filter"><div class="gc-list" id="gcUList">${groups.map(g => `<div class="gc-grp">${esc(g.name)}</div>` + g.units.map(u => row(u, u.tag.slice(g.short.length + 1), 'unit') + u.subs.filter(x => x.count).map(x => row(x, G.leafOf(x.tag), 'sub')).join('')).join('')).join('')}
           ${out ? `<div class="gc-grp">그 밖</div>` + row({ tag: G.OUT_OF_SCOPE, count: out }, G.OUT_OF_SCOPE, '') : ''}</div></div>
         <div class="gc-results">
-          <div class="gc-res-h"><b>${esc(G.leafOf(S.part))} · ${items.length}문항</b><div class="gc-res-a">
+          <div class="gc-res-h"><b>${esc(G.leafOf(S.part))}, ${items.length}문항</b><div class="gc-res-a">
             <select id="gcPType" class="gc-sel"><option value="">모든 자료</option>${types.map(t => `<option ${t === S.pType ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
             <button class="btn-sub" id="gcSheetGo" ${items.length && items.length <= 120 ? '' : 'disabled'} title="${items.length > 120 ? '120문항까지' : '수업 배포용 A4 문제지로 인쇄'}">문제집 인쇄</button>
             <button class="btn-solid" id="gcSolveGo" ${items.length ? '' : 'disabled'}>풀이 화면</button></div></div>
-          <div class="gc-scroll">${items.map((it, i) => { const e = G.exam(S.data, it.examId); return `<div class="gc-row" data-solve="${i}" role="button" tabindex="0">${thumb(it)}<div><b>${esc(e?.title || '')} ${it.number}번${it.pts != null ? ` <i class="gc-pts ${it.pts >= 3 ? 'hi' : ''}">${it.pts}점</i>` : ''}</b><span>${esc([...(it.tags.c || []).map(G.leafOf), ...(it.tags.d || [])].join(' · '))}</span></div><button class="btn-sub gc-edit" data-go="${esc(it.id)}">분류 고치기</button></div>`; }).join('')}
+          <div class="gc-scroll">${items.map((it, i) => { const e = G.exam(S.data, it.examId); return `<div class="gc-row" data-solve="${i}" role="button" tabindex="0">${thumb(it)}<div><b>${esc(e?.title || '')} ${it.number}번${it.pts != null ? ` <i class="gc-pts ${it.pts >= 3 ? 'hi' : ''}">${it.pts}점</i>` : ''}</b><span>${esc([...(it.tags.c || []).map(G.leafOf), ...(it.tags.d || [])].join(', '))}</span></div><button class="btn-sub gc-edit" data-go="${esc(it.id)}">분류 고치기</button></div>`; }).join('')}
             <p class="gc-hint">정답과 풀이 요점은 풀이 화면에서 「정답 보기」를 눌러야 나옵니다.</p></div>
         </div>
       </div>`;
@@ -254,7 +254,7 @@ export function mountGichul(root, fb) {
       const p = e.target.closest('[data-part]'); if (p) { S.uTop = $('#gcUList').scrollTop; S.part = p.dataset.part; S.pType = ''; return renderUnits(); }
       const g = e.target.closest('[data-go]'); if (g) return go('tag', g.dataset.go);
       if (e.target.closest('#gcSolveGo')) return openSolve(items, 0);
-      if (e.target.closest('#gcSheetGo')) return printItems(items, G.leafOf(S.part) + (S.pType ? ' · ' + S.pType : ''));
+      if (e.target.closest('#gcSheetGo')) return printItems(items, G.leafOf(S.part) + (S.pType ? ', ' + S.pType : ''));
       const r = e.target.closest('[data-solve]'); if (r) openSolve(items, Number(r.dataset.solve));
     };
     observeThumbs();
@@ -266,13 +266,13 @@ export function mountGichul(root, fb) {
     const v = S.solve, el = $('#gcSolve'), it = v.items[v.i], e = G.exam(S.data, it.examId);
     el.innerHTML = `
       <div class="gc-sv-h"><button class="btn-sub" data-sv="close" title="닫기 (Esc)">×</button>
-        <div><span>${esc(v.title)}</span><b>${esc(e?.title || '')} ${it.number}번${it.pts != null ? ` · ${it.pts}점` : ''}</b></div>
+        <div><span>${esc(v.title)}</span><b>${esc(e?.title || '')} ${it.number}번${it.pts != null ? `, ${it.pts}점` : ''}</b></div>
         <em>${v.i + 1} / ${v.items.length}</em><button class="btn-sub" data-sv="full" title="전체 화면 (F)">전체 화면</button></div>
       <div class="gc-sv-q"><div class="gc-sv-img" id="gcSvImg"><div class="gc-ph big"></div></div></div>
       <div class="gc-sv-a" id="gcSvA" ${v.shown ? '' : 'hidden'}>
         <div class="gc-sv-n"><span>정답</span><b>${it.ans ? '①②③④⑤'[it.ans - 1] : '–'}</b></div>
         <div class="gc-sv-m">${G.memoLines(it).map(l => `<p><i class="${l.label === '함정' ? 'trap' : ''}">${l.label}</i>${esc(l.text)}</p>`).join('')}
-          <span>${esc([...(it.tags.c || []).map(G.leafOf), ...(it.tags.d || []), ...(it.tags.o || [])].join(' · '))}</span></div></div>
+          <span>${esc([...(it.tags.c || []).map(G.leafOf), ...(it.tags.d || []), ...(it.tags.o || [])].join(', '))}</span></div></div>
       <div class="gc-sv-f"><button class="btn-sub" data-sv="prev" ${v.i ? '' : 'disabled'} title="이전 (←)">‹</button>
         <button class="btn-solid" data-sv="ans" title="스페이스">${v.shown ? '정답 가리기' : '정답 보기'}</button>
         <button class="btn-sub" data-sv="next" ${v.i < v.items.length - 1 ? '' : 'disabled'} title="다음 (→)">›</button></div>`;
@@ -301,11 +301,11 @@ export function mountGichul(root, fb) {
     const count = exams => { const ids = new Set(exams.map(e => e.id)), its = S.data.items.filter(i => ids.has(i.examId)), done = its.filter(G.verified).length;
       return { n: its.length, html: `<em class="${done === its.length && done ? 'ok' : ''}">${done}/${its.length}</em>` }; };
     const fold = (key, title, exams, inner, fallback, sub) => { const c = count(exams);
-      return `<details class="gc-fold ${sub ? 'sub' : ''}" data-k="${esc(key)}" ${(st[key] ?? fallback) ? 'open' : ''}><summary><div><b>${esc(title)}</b><span>시험 ${exams.length}개 · ${c.n}문항</span></div>${c.html}</summary>${inner}</details>`; };
+      return `<details class="gc-fold ${sub ? 'sub' : ''}" data-k="${esc(key)}" ${(st[key] ?? fallback) ? 'open' : ''}><summary><div><b>${esc(title)}</b><span>시험 ${exams.length}개, ${c.n}문항</span></div>${c.html}</summary>${inner}</details>`; };
     const examBlock = e => {
       const its = G.itemsOf(S.data, e.id), done = its.filter(G.verified).length;
       const short = [e.meta.exam.endsWith('학평') ? e.meta.grade : '', e.meta.subject].filter(Boolean).join(' ');   // 폴더 안에서는 학년·과목만
-      return `<details class="gc-fold exam" data-k="${esc('e:' + e.id)}" ${st['e:' + e.id] ? 'open' : ''}><summary><div><b>${esc(short)}</b><span>${its.length}문항 · ${e.pages}쪽</span></div><em class="${done === its.length && done ? 'ok' : ''}">${done}/${its.length}</em><button class="btn-sub" data-del="${esc(e.id)}">삭제</button></summary>
+      return `<details class="gc-fold exam" data-k="${esc('e:' + e.id)}" ${st['e:' + e.id] ? 'open' : ''}><summary><div><b>${esc(short)}</b><span>${its.length}문항, ${e.pages}쪽</span></div><em class="${done === its.length && done ? 'ok' : ''}">${done}/${its.length}</em><button class="btn-sub" data-del="${esc(e.id)}">삭제</button></summary>
         <div class="gc-grid">${its.map(it => `<button class="gc-cell ${G.verified(it) ? 'on' : G.pending(it) ? 'pend' : ''}" data-go="${esc(it.id)}"><span>${it.number}</span>${thumb(it)}<em>${esc((it.tags.c || []).map(G.leafOf)[0] || '')}</em></button>`).join('')}</div></details>`;
     };
     // 학년도 폴더 › 시행 폴더(3월 학평 … 수능) › 시험
@@ -349,7 +349,7 @@ export function mountGichul(root, fb) {
         </div>
         <div class="gc-results">
           <div class="gc-res-h"><b>결과 ${res.length}개</b>${res.length ? `<button class="btn-sub" id="gcPrint" ${res.length > 120 ? 'disabled title="120문항까지"' : ''}>문제집 인쇄</button>` : ''}</div>
-          <div class="gc-scroll">${res.map(it => { const e = G.exam(S.data, it.examId); return `<button class="gc-row" data-go="${esc(it.id)}">${thumb(it)}<div><b>${esc(e?.title || '')} ${it.number}번</b><span>${esc(G.allTags(it).map(G.leafOf).join(' · '))}</span></div></button>`; }).join('')}</div>
+          <div class="gc-scroll">${res.map(it => { const e = G.exam(S.data, it.examId); return `<button class="gc-row" data-go="${esc(it.id)}">${thumb(it)}<div><b>${esc(e?.title || '')} ${it.number}번</b><span>${esc(G.allTags(it).map(G.leafOf).join(', '))}</span></div></button>`; }).join('')}</div>
         </div>
       </div>`;
     $('#gcSubj').onchange = e => { S.sSubject = e.target.value; renderSearch(); };
@@ -359,7 +359,7 @@ export function mountGichul(root, fb) {
       const c = e.target.closest('.gc-filter .gc-chip, .gc-list [data-t]');
       if (c) { const t = c.dataset.t, i = S.sTags.indexOf(t); if (i >= 0) S.sTags.splice(i, 1); else S.sTags.push(t); return renderSearch(); }
       const g = e.target.closest('[data-go]'); if (g) return go('tag', g.dataset.go);
-      if (e.target.closest('#gcPrint')) printItems(res, S.sTags.map(G.leafOf).join(' · ') || S.sSubject || '기출 모음');
+      if (e.target.closest('#gcPrint')) printItems(res, S.sTags.map(G.leafOf).join(', ') || S.sSubject || '기출 모음');
     };
     observeThumbs();
   }
@@ -367,7 +367,7 @@ export function mountGichul(root, fb) {
   /** 문제집 인쇄 — 옵션 창(제목·2단·이름 칸·출처·정답표) → 새 창에 A4 문제지를 그려 인쇄(종이·PDF 저장) */
   function printItems(items, title) {
     openSheetDialog({ title, count: items.length, noAnswer: items.filter(i => !i.ans).length, onPrint: async opts => {
-      const w = window.open('', '_blank'); if (!w) return status('팝업이 막혔습니다 — 이 사이트의 팝업을 허용해 주세요.', true);
+      const w = window.open('', '_blank'); if (!w) return status('팝업이 막혔습니다. 이 사이트의 팝업을 허용해 주세요.', true);
       w.document.write(`<p style="font:14px sans-serif;padding:24px">문항을 그리는 중… <span id="n">0</span> / ${items.length}</p>`);
       const scale = items.length > 60 ? 2.4 : 3, out = []; let fail = 0;
       for (const it of items) {
@@ -390,7 +390,7 @@ export function mountGichul(root, fb) {
     body.innerHTML = `<div class="gc-scroll gc-stats">
       <div class="p-stats gc-kpi"><div class="stat-i"><b>${G.taggedCount(d)}</b><span>검증</span></div><div class="stat-i"><b>${d.items.length}</b><span>전체 문항</span></div><div class="stat-i"><b>${d.exams.length}</b><span>시험</span></div></div>
       <div class="gc-stat-cols">${bars('c', '개념 (단원별)')}${bars('d', '자료 유형')}${bars('o', '오답 유형')}</div>
-      ${units.length && types.length ? `<section class="gc-stat-sec"><h3>단원 × 자료 유형</h3><div class="gc-cross"><table><tr><th></th>${types.map(t => `<th>${esc(t)}</th>`).join('')}</tr>${units.map(u => `<tr><th>${esc(u)}</th>${types.map(t => `<td class="${c[u][t] ? 'on' : ''}">${c[u][t] || '·'}</td>`).join('')}</tr>`).join('')}</table></div><p class="gc-hint">어느 단원이 어떤 자료로 자주 나오는지 — 수업 예시와 자체 문항 만들 때 참고.</p></section>` : ''}
+      ${units.length && types.length ? `<section class="gc-stat-sec"><h3>단원 × 자료 유형</h3><div class="gc-cross"><table><tr><th></th>${types.map(t => `<th>${esc(t)}</th>`).join('')}</tr>${units.map(u => `<tr><th>${esc(u)}</th>${types.map(t => `<td class="${c[u][t] ? 'on' : ''}">${c[u][t] || '·'}</td>`).join('')}</tr>`).join('')}</table></div><p class="gc-hint">어느 단원이 어떤 자료로 자주 나오는지 보는 표입니다. 수업 예시와 자체 문항을 만들 때 참고하세요.</p></section>` : ''}
     </div>`;
   }
 
@@ -402,14 +402,14 @@ export function mountGichul(root, fb) {
       const seeds = (await Promise.all(files.map(async f => JSON.parse(await f.text())))).flat();
       const plans = seeds.map(s => G.planSeed(S.data, s));
       const lost = plans.filter(p => !p.exam);
-      if (lost.length) return status('시험을 찾지 못했습니다: ' + lost.map(p => p.want).join(', ') + ' — PDF 를 먼저 넣어 주세요.', true);
-      const lines = plans.map(p => `  · ${p.exam.title} — 넣을 문항 ${p.done}${p.skipped ? ` · 이미 분류함(그대로 둠) ${p.skipped}` : ''}${p.missing ? ` · 없는 번호 ${p.missing}` : ''}`).join('\n');
+      if (lost.length) return status('시험을 찾지 못했습니다: ' + lost.map(p => p.want).join(', ') + '. PDF 를 먼저 넣어 주세요.', true);
+      const lines = plans.map(p => `  - ${p.exam.title}: 넣을 문항 ${p.done}${p.skipped ? `, 이미 분류함(그대로 둠) ${p.skipped}` : ''}${p.missing ? `, 없는 번호 ${p.missing}` : ''}`).join('\n');
       const fin = seeds.some(s => s.final);
-      if (!confirm(fin ? `검증한 분류로 확정합니다. 「검증 전」 문항의 분류 · 메모를 바꿔 넣고 표시를 뗍니다(이미 검증한 문항은 그대로).\n\n${lines.replace(/넣을 문항/g, '확정할 문항').replace(/이미 분류함/g, '이미 검증함')}`
-        : `분류를 넣습니다. 넣은 문항에는 「검증 전」이 붙고, 분류 화면에서 확인 · 저장하면 떼어집니다.\n\n${lines}`)) return;
+      if (!confirm(fin ? `검증한 분류로 확정합니다. 「검증 전」 문항의 분류와 메모를 바꿔 넣고 표시를 뗍니다(이미 검증한 문항은 그대로).\n\n${lines.replace(/넣을 문항/g, '확정할 문항').replace(/이미 분류함/g, '이미 검증함')}`
+        : `분류를 넣습니다. 넣은 문항에는 「검증 전」이 붙고, 분류 화면에서 확인하고 저장하면 떼어집니다.\n\n${lines}`)) return;
       let n = 0;
       for (const p of plans) for (const w of p.writes) { await set(ref(db, w.path), w.record); n++; status(`분류 넣는 중 ${n}`); }
-      status(fin ? `확정했습니다 · ${n}문항(「검증 전」 표시를 뗌).` : `분류를 넣었습니다 · ${n}문항. 「이어서 분류」로 하나씩 확인해 주세요.`);
+      status(fin ? `확정했습니다: ${n}문항(「검증 전」 표시를 뗌).` : `분류를 넣었습니다: ${n}문항. 「이어서 분류」로 하나씩 확인해 주세요.`);
     } catch (err) { status('분류를 넣지 못했습니다: ' + err.message, true); }
   };
 
@@ -417,13 +417,13 @@ export function mountGichul(root, fb) {
   $('#gcPublish').onclick = async () => {
     if (!S.gh) return status('자료 탭에서 GitHub 토큰을 먼저 연결해 주세요.', true);
     const s = summary(S.data), n = s.n;
-    if (!n) return status('공개할 문항이 없습니다 — 통합사회 시험의 지리 단원(통사1 Ⅲ·Ⅳ·Ⅴ, 통사2 Ⅳ·Ⅴ)에서 개념 분류까지 확인(저장)한 문항만 올라갑니다.', true);
-    const lines = s.byUnit.map(([u, k]) => `  · ${u.replace(/^통사/, '통합사회')} — ${k}문항`).join('\n');
-    if (!confirm(`학생 사이트의 「통합사회 기출 문항」에 지리 단원 ${n}문항을 올립니다.\n\n${lines}\n  (개념이 두 단원에 걸친 문항은 두 단원에 모두 셉니다)\n\n빠지는 문항: 지리 단원이 아님 ${s.notGeo} · 통합사회 범위 밖 ${s.outOfScope} · 분류 확인 전 ${s.unchecked} (통합사회 시험 전체 ${s.total}문항)\n\n문항 그림 · 정답 · 분류와 메모의 「핵심」「함정」 줄이 공개되고, 그 밖의 메모와 기타 태그는 올라가지 않습니다.\n처음 올릴 때는 문항마다 그림을 만드느라 몇 분 걸립니다. 진행 상황은 단추 아래에 나옵니다.`)) return;
+    if (!n) return status('공개할 문항이 없습니다. 통합사회 시험의 지리 단원(통사1 Ⅲ·Ⅳ·Ⅴ, 통사2 Ⅳ·Ⅴ)에서 개념 분류까지 확인(저장)한 문항만 올라갑니다.', true);
+    const lines = s.byUnit.map(([u, k]) => `  - ${u.replace(/^통사/, '통합사회')}: ${k}문항`).join('\n');
+    if (!confirm(`학생 사이트의 「통합사회 기출 문항」에 지리 단원 ${n}문항을 올립니다.\n\n${lines}\n  (개념이 두 단원에 걸친 문항은 두 단원에 모두 셉니다)\n\n빠지는 문항: 지리 단원이 아님 ${s.notGeo}, 통합사회 범위 밖 ${s.outOfScope}, 분류 확인 전 ${s.unchecked} (통합사회 시험 전체 ${s.total}문항)\n\n문항 그림, 정답, 분류와 메모의 「핵심」「함정」 줄이 공개되고, 그 밖의 메모와 기타 태그는 올라가지 않습니다.\n처음 올릴 때는 문항마다 그림을 만드느라 몇 분 걸립니다. 진행 상황은 단추 아래에 나옵니다.`)) return;
     const btn = $('#gcPublish'); btn.disabled = true;
     try {
       const r = await publish({ data: S.data, token: S.gh.token, repo: S.gh.publicRepo, pdfOf, renderParts, onProgress: m => status(m) });
-      status(`올렸습니다 · ${r.items}문항(새 그림 ${r.rendered} · 그대로 ${r.reused} · 지움 ${r.removed}). 사이트에는 1~10분 뒤에 보입니다.`);
+      status(`올렸습니다: ${r.items}문항(새 그림 ${r.rendered}, 그대로 ${r.reused}, 지움 ${r.removed}). 사이트에는 1~10분 뒤에 보입니다.`);
     } catch (e) { status('올리지 못했습니다: ' + e.message, true); }
     finally { btn.disabled = false; }
   };
@@ -439,9 +439,9 @@ export function mountGichul(root, fb) {
 
   async function addFiles(files) {
     if (!files.length) return;
-    if (!S.gh) return status('자료 탭에서 GitHub 토큰을 먼저 연결해 주세요 — PDF 원본을 비공개 저장소에 보관합니다.', true);
+    if (!S.gh) return status('자료 탭에서 GitHub 토큰을 먼저 연결해 주세요. PDF 원본을 비공개 저장소에 보관합니다.', true);
     for (const f of files) {
-      S.drafts++; status(`PDF 읽는 중 — ${f.name} (문항 찾는 중)`);
+      S.drafts++; status(`PDF 읽는 중: ${f.name} (문항 찾는 중)`);
       try { const d = await prepare(f); if (!d.found.length) throw new Error('문항 번호를 찾지 못했습니다(스캔 PDF 는 지원 안 함).'); S.queue.push({ ...d, name: f.name }); }
       catch (e) { status(`${f.name}: ${e.message}`, true); }
       finally { S.drafts--; }
@@ -464,7 +464,7 @@ export function mountGichul(root, fb) {
       </div>
       <p class="gc-title" id="gmTitle"></p>
       <p class="gc-count" id="gmCount"></p>
-      <div class="gc-grid gc-prev" id="gmPrev">${d.found.map(f => `<div class="gc-cell"><span>${f.number}${f.parts.length > 1 ? ' · 조각 ' + f.parts.length : ''}</span><div class="gc-th" data-n="${f.number}"><div class="gc-ph"></div></div></div>`).join('')}</div>
+      <div class="gc-grid gc-prev" id="gmPrev">${d.found.map(f => `<div class="gc-cell"><span>${f.number}${f.parts.length > 1 ? ', 조각 ' + f.parts.length : ''}</span><div class="gc-th" data-n="${f.number}"><div class="gc-ph"></div></div></div>`).join('')}</div>
       <p class="mat-status err" id="gmErr" hidden></p>
       <div class="gc-sheet-f"><button class="btn-sub" id="gmCancel">취소</button><button class="btn-solid" id="gmSave">저장</button></div>
     </div>`;
@@ -472,8 +472,8 @@ export function mountGichul(root, fb) {
     const refresh = () => {
       read(); const exp = G.expectedCount(meta.subject), have = new Set(d.found.map(f => f.number));
       const missing = Array.from({ length: exp }, (_, i) => i + 1).filter(n => !have.has(n));
-      $('#gmTitle').textContent = '제목: ' + G.metaTitle(meta) + (G.exam(S.data, G.metaId(meta)) ? ' — 이미 있음: 저장하면 문항 위치만 바꾸고 태그·정답·메모는 유지' : '');
-      $('#gmCount').innerHTML = `문항 <b>${d.found.length}개</b>` + (d.found.length === exp ? ' — 정상' : ` — ${esc(meta.subject || '이 과목')}은 보통 ${exp}문항 · 빠진 번호: ${missing.join(', ') || '없음'}`);
+      $('#gmTitle').textContent = '제목: ' + G.metaTitle(meta) + (G.exam(S.data, G.metaId(meta)) ? ' (이미 있음: 저장하면 문항 위치만 바꾸고 태그·정답·메모는 유지)' : '');
+      $('#gmCount').innerHTML = `문항 <b>${d.found.length}개</b>` + (d.found.length === exp ? ' (정상)' : `. ${esc(meta.subject || '이 과목')}은 보통 ${exp}문항, 빠진 번호: ${missing.join(', ') || '없음'}`);
       $('#gmCount').classList.toggle('warn', d.found.length !== exp);
       $('#gmSave').disabled = !meta.subject;
     };
@@ -494,7 +494,7 @@ export function mountGichul(root, fb) {
         const old = G.exam(S.data, id);
         await set(ref(db, 'desk/gichul/items/' + id), G.mergeFound(id, meta, d.found, G.itemsOf(S.data, id)));
         await set(ref(db, 'desk/gichul/exams/' + id), G.examRecord({ title: G.metaTitle(meta), meta, pdf: path, pages: d.pages, count: d.found.length, createdAt: old?.createdAt ?? Date.now() }));
-        status(`저장했습니다: ${G.metaTitle(meta)} · ${d.found.length}문항`);
+        status(`저장했습니다: ${G.metaTitle(meta)}, ${d.found.length}문항`);
         m.hidden = true; showDraft();
       } catch (e) { $('#gmErr').hidden = false; $('#gmErr').textContent = '저장하지 못했습니다: ' + e.message; btn.disabled = false; btn.textContent = '저장'; }
     };
