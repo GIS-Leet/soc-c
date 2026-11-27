@@ -1,8 +1,8 @@
 {
   "version": 1,
   "source": "GIS-Leet/soc-c-materials",
-  "sourceSha": "9df0c935da3c74c7c85cac60fb31ebc0cd4b4fd1",
-  "generatedAt": "2026-11-06T03:12:50.385Z",
+  "sourceSha": "b612315e1ec8d2b88527d071fbc3e95909b878a6",
+  "generatedAt": "2026-11-27T02:59:16.144Z",
   "items": [
     {
       "name": "2026-1학기 통사C",
@@ -170,6 +170,12 @@
       "path": "2026-2학기 통사2C/참고자료/통사2C_연습문제_풀이.pdf",
       "type": "file",
       "size": 1916693
+    },
+    {
+      "name": "통합사회2 Ⅴ단원 문제 모음.pdf",
+      "path": "2026-2학기 통사2C/참고자료/통합사회2 Ⅴ단원 문제 모음.pdf",
+      "type": "file",
+      "size": 4733477
     },
     {
       "name": "통사2C_세계화_연습문제.pdf",
