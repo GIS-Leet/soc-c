@@ -1,8 +1,8 @@
 {
   "version": 1,
   "source": "GIS-Leet/soc-c-materials",
-  "sourceSha": "461b1f54f3ec5e83f8b3ebfdb390190b3ef8fc0d",
-  "generatedAt": "2026-12-01T04:00:23.533Z",
+  "sourceSha": "43a148ce59466ebeb482a52ecd4b64086db4476e",
+  "generatedAt": "2026-12-02T17:42:26.221Z",
   "items": [
     {
       "name": "2026-1학기 통사C",
@@ -135,6 +135,12 @@
       "name": "PPT",
       "path": "2026-2학기 통사2C/PPT",
       "type": "dir"
+    },
+    {
+      "name": "통사2C_수업자료_인구.pdf",
+      "path": "2026-2학기 통사2C/PPT/통사2C_수업자료_인구.pdf",
+      "type": "file",
+      "size": 1267518
     },
     {
       "name": "통사2C_수업자료_자원1.pdf",
