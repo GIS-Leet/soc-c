@@ -1240,6 +1240,7 @@ div.gc-row { box-sizing: border-box; align-items: center; } div.gc-row > div:nth
           <div class="td-main">
 
             <div class="panel p-today">
+              <div class="nc" id="todayNow"></div>
               <div id="todayEvents"></div>
               <div class="quick-add">
                 <input type="text" id="quickEvent" placeholder="오늘 일정 추가 (예: 14:00 회의)" maxlength="60">
@@ -1252,8 +1253,9 @@ div.gc-row { box-sizing: border-box; align-items: center; } div.gc-row > div:nth
               <div class="pp-body"></div>
             </div>
 
+            <div class="td-pair">
             <div class="panel p-todo">
-              <div class="dash-h">할 일 <b id="todoCount"></b></div>
+              <div class="dash-h">할 일 <b id="todoCount"></b><span class="todo-meter" id="todoMeter" aria-hidden="true"><i></i></span></div>
               <div class="todo-add">
                 <input type="text" id="todoInput" placeholder="할 일 추가" maxlength="80">
                 <input type="date" id="todoDue" title="마감일 (선택)">
@@ -1265,9 +1267,12 @@ div.gc-row { box-sizing: border-box; align-items: center; } div.gc-row > div:nth
               <div class="dash-h">다가오는 일정 <b>7일</b></div>
               <div id="upcoming"></div>
             </div>
+            </div>
 
           </div>
           <aside class="td-side">
+
+            <button class="side-cal" id="sideCal" title="달력 열기" aria-label="이번 달 달력"></button>
 
             <div class="panel p-quick">
               <div class="dash-h">빠른 메모</div>
@@ -1305,7 +1310,8 @@ div.gc-row { box-sizing: border-box; align-items: center; } div.gc-row > div:nth
             </div>
 
             <div class="panel p-stats">
-              <div class="dash-h">이번 주</div>
+              <div class="dash-h">이번 주 공부 <b id="studyWeekSum"></b></div>
+              <button class="wkbars" id="studyBars" title="공부 기록으로 가기"></button>
               <div class="kv"><span>받은 질문</span><b id="stQ">0</b></div>
               <div class="kv"><span>단 답변</span><b id="stA">0</b></div>
               <button class="kv" id="studyStat" title="공부 기록으로 가기"><span>오늘 공부</span><b id="stStudy">0분</b></button>
@@ -1841,7 +1847,7 @@ div.gc-row { box-sizing: border-box; align-items: center; } div.gc-row > div:nth
     import {mountPrep} from './assets/desk-prep.mjs';
     import {mountWeekly, summaryLine} from './assets/desk-weekly.mjs';
     import {mountAlerts, splitTime} from './assets/desk-alerts.mjs';
-    import {mountClasses, mountWeek, sessionsOn, academyOn, nowNext, classList, weekLoad, fmtMin as hmOf, fmtDur, logList, mondayOf} from './assets/desk-classes.mjs';
+    import {mountClasses, mountWeek, sessionsOn, academyOn, nowNext, classList, weekLoad, hourRange, fmtMin as hmOf, fmtDur, logList, mondayOf} from './assets/desk-classes.mjs';
     import {mountMini} from './assets/desk-mini.mjs';
     import {mountAssist} from './assets/desk-assist.mjs';
     import {mountHeroAdmin} from './assets/desk-hero.mjs';
@@ -2009,12 +2015,14 @@ div.gc-row { box-sizing: border-box; align-items: center; } div.gc-row > div:nth
     let calendar = {};
     function renderToday() {
       const now = new Date(), tKey = keyOf(now), mins = now.getHours() * 60 + now.getMinutes();
-      $('todayDate').textContent = `${now.getMonth()+1}월 ${now.getDate()}일 ${WEEKDAYS[now.getDay()]}요일`;
+      $('todayDate').innerHTML = `${now.getMonth()+1}월 ${now.getDate()}일 <span>${WEEKDAYS[now.getDay()]}요일</span>`;
       // 수업(학교 교시 + 학원 반)과 시각 있는 일정을 시각 순으로 한 줄기에. 시각 없는 일정은 그 아래
       const sessions = sessionsOn({ classes: academy.classes, table: ttable, starts: P_START, len: P_LEN }, now);
       const evs = Object.entries(calendar[tKey] || {}).map(([k, ev]) => ({ k, ...splitTime(ev.text) }));
       const rows = [...sessions.map(s => ({ start: s.start, s })), ...evs.filter(e => e.minutes != null).map(e => ({ start: e.minutes, e }))].sort((a, b) => a.start - b.start);
-      const { next } = nowNext(sessions, mins);
+      const { now: cur, next } = nowNext(sessions, mins);
+      renderNowCard(now, mins, sessions, evs, cur, next);
+      renderSideCal(now);
       const del = k => `<button class="x" data-date="${tKey}" data-k="${k}" title="지우기">×</button>`;
       const until = d => d < 60 ? `${d}분 뒤` : `${Math.floor(d / 60)}시간${d % 60 ? ` ${d % 60}분` : ''} 뒤`;
       let html = rows.map(r => {
@@ -2022,7 +2030,7 @@ div.gc-row { box-sizing: border-box; align-items: center; } div.gc-row > div:nth
         const s = r.s, state = mins >= s.end ? 'past' : mins >= s.start ? 'now' : '';
         const st = state === 'now' ? `${s.end - mins}분 남음` : state === 'past' ? '끝' : s === next ? until(s.start - mins) : '';
         if (s.school) return `<div class="tl-row school ${state}"><span class="tm">${hmOf(s.start)}</span><i></i><span class="tt-n">${escapeHTML(s.name)}<small>${s.period}교시</small></span><span class="st">${st}</span></div>`;
-        const last = state === 'past' ? null : logList(academy.logs?.[s.classId])[0];
+        const last = state === 'past' || s === (cur || next) ? null : logList(academy.logs?.[s.classId])[0];   // 지금 · 다음 수업의 일지는 위의 짙은 판에 있다
         const sub = last ? `<div class="tt-s"><b>지난 시간</b>${escapeHTML(last.done || '적은 것 없음')}${last.hw ? `<br><b>숙제</b>${escapeHTML(last.hw)}` : ''}</div>` : '';
         return `<div class="tl-row ${state}" style="--c:var(--cls-${s.color % 8})"><span class="tm">${hmOf(s.start)}</span><i></i>` +
           `<button class="tt-n" data-class="${escapeHTML(s.classId)}" title="이 반 열기">${escapeHTML(s.name)}<small>${hmOf(s.end)}까지${s.place ? `, ${escapeHTML(s.place)}` : ''}</small></button><span class="st">${st}</span>${sub}</div>`;
@@ -2036,13 +2044,72 @@ div.gc-row { box-sizing: border-box; align-items: center; } div.gc-row > div:nth
         const k = keyOf(d);
         const list = Object.entries(calendar[k] || {});
         if (!list.length) continue;
-        up += `<div class="up-group"><div class="up-date">${d.getMonth()+1}월 ${d.getDate()}일 ${WEEKDAYS[d.getDay()]}요일 <em>${i === 1 ? '내일' : `${i}일 뒤`}</em></div>` +
-          list.map(([ek, ev]) => `<div class="ev-row"><span class="dot"></span>${escapeHTML(ev.text)}` +
-          `<button class="x" data-date="${k}" data-k="${ek}" title="지우기">×</button></div>`).join('') + '</div>';
+        up += `<div class="up-group"><div class="up-leaf${d.getDay() === 0 ? ' sun' : ''}"><b>${d.getDate()}</b><span>${WEEKDAYS[d.getDay()]}</span></div><div class="up-list">` +
+          list.map(([ek, ev]) => { const t = splitTime(ev.text); return `<div class="ev-row">${t.minutes != null ? `<span class="up-t">${hmOf(t.minutes)}</span>` : ''}<span class="up-x">${escapeHTML(t.title)}</span>` +
+          `<button class="x" data-date="${k}" data-k="${ek}" title="지우기">×</button></div>`; }).join('') + `</div><em class="up-in">${i === 1 ? '내일' : `${i}일 뒤`}</em></div>`;
       }
       $('upcoming').innerHTML = up || '<div class="ev-empty">7일 안에 잡힌 일정이 없습니다.</div>';
       renderSummary();
     }
+    // 오늘 맨 위의 짙은 판 — 지금(또는 다음) 수업과, 하루를 가로로 편 시간 띠
+    function renderNowCard(now, mins, sessions, evs, cur, next) {
+      const dur = d => d < 60 ? `${d}분` : `${Math.floor(d / 60)}시간${d % 60 ? ` ${d % 60}분` : ''}`;
+      const cfg = { classes: academy.classes, table: ttable, starts: P_START, len: P_LEN };
+      const f = cur || next;
+      let top;
+      if (f) {
+        const last = f.school ? null : logList(academy.logs?.[f.classId])[0];
+        const meta = `${hmOf(f.start)}~${hmOf(f.end)}${f.school ? `, ${f.period}교시` : f.place ? `, ${escapeHTML(f.place)}` : ''}`;
+        const name = f.school ? `<b class="nc-n">${escapeHTML(f.name)}</b>` : `<button class="nc-n" data-class="${escapeHTML(f.classId)}" title="이 반 열기">${escapeHTML(f.name)}</button>`;
+        top = `<div class="nc-top"><div class="nc-l"><span class="nc-k">${cur ? '지금 수업' : '다음 수업'}</span>${name}<span class="nc-m">${meta}</span></div>` +
+          `<div class="nc-r"><b>${dur(cur ? f.end - mins : f.start - mins)}</b><span>${cur ? '남음' : '뒤'}</span></div></div>` +
+          (last ? `<dl class="nc-log"><dt>지난 시간</dt><dd>${escapeHTML(last.done || '적은 것 없음')}</dd>${last.hw ? `<dt>숙제</dt><dd>${escapeHTML(last.hw)}</dd>` : ''}</dl>` : '');
+      } else {
+        // 오늘 남은 수업이 없으면 앞으로 7일 안의 첫 수업을 알린다
+        let nx = null, nd = null;
+        for (let i = 1; i <= 7 && !nx; i++) { nd = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i); nx = sessionsOn(cfg, nd)[0] || null; if (nx) nx.inDays = i; }
+        const head = sessions.length ? '오늘 수업은 모두 끝났습니다' : '오늘은 수업이 없습니다';
+        top = `<div class="nc-top"><div class="nc-l"><span class="nc-k">${head}</span>` +
+          (nx ? `<b class="nc-n">${escapeHTML(nx.name)}</b><span class="nc-m">${nx.inDays === 1 ? '내일' : `${WEEKDAYS[nd.getDay()]}요일`} ${hmOf(nx.start)}에 다음 수업${nx.place ? `, ${escapeHTML(nx.place)}` : ''}</span>`
+              : `<span class="nc-m">7일 안에 잡힌 수업이 없습니다. 「반」에서 수업 시간을 넣으면 여기에 나옵니다.</span>`) + `</div></div>`;
+      }
+      // 시간 띠 — 수업은 칸, 시각 있는 일정은 점, 지금은 세로 선
+      const timed = evs.filter(e => e.minutes != null);
+      let rb = '';
+      if (sessions.length || timed.length) {
+        const hr = hourRange([[...sessions, ...timed.map(e => ({ start: e.minutes, end: e.minutes + 30 }))]]);
+        const from = Math.min(hr.from, 9), to = Math.max(hr.to, 22);   // 하루를 다 편다: 적어도 9시부터 22시
+        const span = (to - from) * 60, pct = m => Math.max(0, Math.min(100, (m - from * 60) / span * 100)).toFixed(2);
+        const blocks = sessions.map(s => {
+          const st = mins >= s.end ? ' past' : mins >= s.start ? ' now' : '';
+          const pos = `left:${pct(s.start)}%;width:${(pct(s.end) - pct(s.start)).toFixed(2)}%`;
+          return s.school
+            ? `<span class="rb-b school${st}" style="${pos}" title="${s.period}교시 ${escapeHTML(s.name)}"><b>${escapeHTML(s.name)}</b></span>`
+            : `<button class="rb-b${st}" style="${pos};--c:var(--cls-${s.color % 8})" data-class="${escapeHTML(s.classId)}" title="${escapeHTML(s.name)} ${hmOf(s.start)}~${hmOf(s.end)}"><b>${escapeHTML(s.name)}</b></button>`;
+        }).join('');
+        const dots = timed.map(e => `<i class="rb-e${mins > e.minutes + 30 ? ' past' : ''}" style="left:${pct(e.minutes)}%" title="${hmOf(e.minutes)} ${escapeHTML(e.title)}"></i>`).join('');
+        const nowLine = mins >= from * 60 && mins <= to * 60 ? `<em class="rb-now" style="left:${pct(mins)}%"><span>${hmOf(mins)}</span></em>` : '';
+        let hours = '';
+        const step = to - from > 13 ? 2 : 1;
+        for (let h = from; h <= to; h += step) hours += `<span style="left:${pct(h * 60)}%">${h}</span>`;
+        rb = `<div class="rb"><div class="rb-track">${blocks}${dots}${nowLine}</div><div class="rb-hours">${hours}</div></div>`;
+      }
+      $('todayNow').innerHTML = top + rb;
+    }
+    // 사이드바의 작은 달력 — 이번 달, 일정 있는 날에 점
+    function renderSideCal(now) {
+      const y = now.getFullYear(), m = now.getMonth(), first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate();
+      const lead = (first.getDay() + 6) % 7;   // 월요일부터
+      let cells = ['월','화','수','목','금','토','일'].map((d, i) => `<span class="wd${i === 6 ? ' sun' : ''}">${d}</span>`).join('');
+      for (let i = 0; i < lead; i++) cells += '<span></span>';
+      for (let d = 1; d <= days; d++) {
+        const k = `${y}-${pad(m + 1)}-${pad(d)}`, has = calendar[k] && Object.keys(calendar[k]).length;
+        const dow = new Date(y, m, d).getDay();
+        cells += `<span class="d${d === now.getDate() ? ' today' : ''}${dow === 0 ? ' sun' : ''}${has ? ' has' : ''}">${d}</span>`;
+      }
+      $('sideCal').innerHTML = `<b>${y}년 ${m + 1}월</b><span class="sc-grid">${cells}</span>`;
+    }
+    $('sideCal').addEventListener('click', () => gotoView('cal'));
     // 날짜 아래 한 줄 — 오늘 남은 것을 문장으로
     function renderSummary() {
       const now = new Date(), tKey = keyOf(now), mins = now.getHours() * 60 + now.getMinutes();
@@ -2066,7 +2133,7 @@ div.gc-row { box-sizing: border-box; align-items: center; } div.gc-row > div:nth
     });
     $('dashView').addEventListener('click', async e => {
       const x = e.target.closest('.ev-row .x, .tl-row .x');
-      const cb = e.target.closest('.tl-row [data-class]'); if (cb) { gotoView('cls'); classesView.open(cb.dataset.class); return; }
+      const cb = e.target.closest('.tl-row [data-class], .nc [data-class]'); if (cb) { gotoView('cls'); classesView.open(cb.dataset.class); return; }
       const go = e.target.closest('.td-sum [data-go]'); if (go) { gotoView(go.dataset.go); return; }
       if (!x) return;
       const { date, k } = x.dataset;
@@ -2095,6 +2162,8 @@ div.gc-row { box-sizing: border-box; align-items: center; } div.gc-row > div:nth
         (a[1].createdAt - b[1].createdAt));
       const doneN = items.filter(([, t]) => t.done).length;
       $('todoCount').textContent = items.length ? `${doneN}/${items.length}` : '';
+      $('todoMeter').hidden = !items.length;
+      $('todoMeter').firstElementChild.style.width = items.length ? `${Math.round(doneN / items.length * 100)}%` : '0';
       $('todoList').innerHTML = items.map(([id, t]) =>
         `<div class="todo-row${t.done ? ' done' : ''}">` +
         `<input type="checkbox" data-id="${id}" ${t.done ? 'checked' : ''}>` +
@@ -2200,6 +2269,7 @@ div.gc-row { box-sizing: border-box; align-items: center; } div.gc-row > div:nth
       weekGrid.render();
     }
     $('weekEditBtn').addEventListener('click', () => gotoView('cls'));
+    $('studyBars').addEventListener('click', () => gotoView('study'));
     $('ttable').addEventListener('click', e => {
       const td = e.target.closest('td[data-d]');
       if (!td || td.querySelector('input')) return;
@@ -3496,6 +3566,13 @@ div.gc-row { box-sizing: border-box; align-items: center; } div.gc-row > div:nth
       renderSubjects(); renderGoal(byDay); renderHeat(byDay); renderWeek(byDay); renderSessions(byDay); renderClock(); renderRoutine();
       const t = byDay[keyOf(new Date())] || 0;
       $('stStudy').textContent = t ? fmtMin(t) : '0분';
+      // 오늘 화면의 「이번 주 공부」 — 월~일 일곱 막대, 목표를 채운 날은 짙게
+      const mon = mondayOf(new Date()), goal = goalMin(), tKey = keyOf(new Date());
+      const wk = [0, 1, 2, 3, 4, 5, 6].map(i => { const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i); return { k: keyOf(d), m: byDay[keyOf(d)] || 0 }; });
+      const top = Math.max(goal, ...wk.map(x => x.m)), sum = wk.reduce((n, x) => n + x.m, 0);
+      $('studyWeekSum').textContent = sum ? fmtMin(sum) : '';
+      $('studyBars').innerHTML = wk.map((x, i) => `<span class="wb${x.k === tKey ? ' today' : ''}${x.m >= goal ? ' hit' : ''}" title="${'월화수목금토일'[i]} ${fmtMin(x.m)}"><i style="height:${Math.round(x.m / top * 100)}%"></i><em>${'월화수목금토일'[i]}</em></span>`).join('') +
+        `<u style="--g:${(goal / top).toFixed(3)}"></u>`;
     }
     let lastDayKey = keyOf(new Date());
     function studyMinute() {   // 자정을 넘기면 전부 다시, 아니면 오늘 링만
