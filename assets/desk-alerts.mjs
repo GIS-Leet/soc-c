@@ -1,4 +1,4 @@
-// Desk 웹 알림 — 수업 2분 전(무음)·일정 10분 전·아침 7시 오늘 일정·일요일 20시 주간 공부. Desk 앱 ClassAlarm·EventAlarm·WeeklyReport 와 같은 시각.
+// Desk 웹 알림 — 학교 수업 2분 전(무음)·학원 수업 10분 전·일정 10분 전·아침 7시 오늘 일정·일요일 20시 주간 공부. Desk 앱 ClassAlarm·EventAlarm·WeeklyReport 와 같은 시각.
 // 브라우저 알림이라 Desk 탭(또는 미니 창)이 열려 있을 때만 울린다. 켜고 끄기는 기기마다(localStorage).
 
 const pad = n => String(n).padStart(2, '0');
@@ -18,7 +18,7 @@ export function splitTime(text) {
   return { minutes: null, title: t };
 }
 /** 오늘 울릴 알림 목록 — fire 는 ms. prefs = {cls, event, weekly} */
-export function alertPlan({ table = {}, start = {}, calendar = {}, prefs = {}, weeklyLine = '', now = new Date() }) {
+export function alertPlan({ table = {}, start = {}, sessions = [], calendar = {}, prefs = {}, weeklyLine = '', now = new Date() }) {
   const out = [], day = keyOf(now), at = mins => new Date(now.getFullYear(), now.getMonth(), now.getDate(), Math.floor(mins / 60), mins % 60).getTime();
   const di = now.getDay() - 1;
   if (prefs.cls && di >= 0 && di <= 4) {
@@ -26,6 +26,11 @@ export function alertPlan({ table = {}, start = {}, calendar = {}, prefs = {}, w
       const subj = (table?.[DAYS[di]]?.[p] || '').trim(); if (!subj) continue;
       out.push({ id: `class-${day}-${p}`, fire: at(s - 2), title: '수업 2분 전', body: `${p}교시 ${hm(s)} · ${subj}`, silent: true });
     }
+  }
+  // 학원 반 수업(오늘 것만 넘겨받는다) — 강의실로 옮길 시간을 두고 10분 전
+  if (prefs.cls) for (const s of sessions || []) {
+    if (!s || !Number.isFinite(s.start)) continue;
+    out.push({ id: `lesson-${day}-${s.id}`, fire: at(s.start - 10), title: '수업 10분 전', body: `${hm(s.start)} ${s.name || ''}${s.place ? ` (${s.place})` : ''}`.trim() });
   }
   if (prefs.event) {
     const list = Object.entries(calendar?.[day] || {}).map(([id, e]) => ({ id, ...splitTime(e?.text) })).filter(e => e.title)
@@ -67,8 +72,8 @@ export function mountAlerts(host, ctx) {
   wrap.innerHTML = `<button class="tbtn al-btn" type="button" aria-label="알림 설정" title="알림">${BELL}</button>
     <div class="panel al-pop" hidden role="dialog" aria-label="알림 설정">
       <h4>알림 <small style="font-weight:500;color:var(--st-label-3)">이 기기</small></h4>
-      <label><input type="checkbox" data-k="cls"><span>수업 2분 전 <small>시간표 수업마다 · 무음</small></span></label>
-      <label><input type="checkbox" data-k="event"><span>일정 <small>시각 있는 일정 10분 전 · 아침 7시 오늘 일정</small></span></label>
+      <label><input type="checkbox" data-k="cls"><span>수업 <small>학교 교시 2분 전(소리 없음), 학원 반 10분 전</small></span></label>
+      <label><input type="checkbox" data-k="event"><span>일정 <small>시각 있는 일정 10분 전, 아침 7시에 오늘 일정</small></span></label>
       <label><input type="checkbox" data-k="weekly"><span>주간 공부 리포트 <small>일요일 저녁 8시</small></span></label>
       <div class="al-state"></div>
       <div class="al-acts"><button class="btn-sub" data-a="test">시험 알림</button><button class="btn-sub" data-a="mini" title="작은 창 — 위젯처럼 띄워 두기">미니 창 열기</button></div>
@@ -96,7 +101,7 @@ export function mountAlerts(host, ctx) {
   function tick() {
     if (!supported || Notification.permission !== 'granted' || !ctx.active()) return;
     if (!(prefs.cls || prefs.event || prefs.weekly)) return;
-    const items = alertPlan({ table: ctx.table(), start: ctx.start(), calendar: ctx.calendar(), prefs, weeklyLine: prefs.weekly ? ctx.weeklyLine() : '' });
+    const items = alertPlan({ table: ctx.table(), start: ctx.start(), sessions: ctx.sessions?.() || [], calendar: ctx.calendar(), prefs, weeklyLine: prefs.weekly ? ctx.weeklyLine() : '' });
     // 탭이 여러 개면 먼저 본 탭이 기록하고 울린다(같은 tag 라 겹쳐도 하나로 보임)
     const fired = ls.get(FIRED_KEY, {}), due = dueAlerts(items, fired);
     if (!due.length) return;
@@ -114,7 +119,7 @@ export function mountAlerts(host, ctx) {
     if (cb.checked && supported && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch {} }
     prefs = { ...prefs, [cb.dataset.k]: cb.checked }; ls.set(PREFS_KEY, prefs);
     // 켜는 순간 이미 지난 알림이 한꺼번에 울리지 않게, 지금까지의 것은 울린 것으로 친다
-    if (cb.checked) { const fired = ls.get(FIRED_KEY, {}); for (const it of alertPlan({ table: ctx.table(), start: ctx.start(), calendar: ctx.calendar(), prefs, weeklyLine: 'x' })) if (it.fire <= Date.now()) fired[it.id] = Date.now(); ls.set(FIRED_KEY, fired); }
+    if (cb.checked) { const fired = ls.get(FIRED_KEY, {}); for (const it of alertPlan({ table: ctx.table(), start: ctx.start(), sessions: ctx.sessions?.() || [], calendar: ctx.calendar(), prefs, weeklyLine: 'x' })) if (it.fire <= Date.now()) fired[it.id] = Date.now(); ls.set(FIRED_KEY, fired); }
     paint();
   });
   pop.addEventListener('click', async e => {

@@ -1,7 +1,7 @@
 /* Desk 앱 셸 오프라인 캐시.
    같은 출처의 셸 파일과 CDN 정적 자원만 다루고, 나머지(Firebase 등)는 건드리지 않는다. */
 const CACHE_PREFIX = 'desk-shell-';
-const CACHE = CACHE_PREFIX + 'v10';  // v10: 판 번호 없는 셸 파일은 네트워크 먼저, 판이 바뀌면 옛 판 항목 정리(2026-10-20)
+const CACHE = CACHE_PREFIX + 'v11';  // v11: 사이드바 구조와 새 겉모습(desk.css), 반 · 시간표 모듈(2026-12-06)
 const SHELL = [
   'desk.html',
   'assets/preview.mjs',
@@ -11,7 +11,8 @@ const SHELL = [
   'design-system/geo.css',
   'design-system/stratum.js',
   'design-system/geo.js',
-  'design-system/globe.js',
+  'design-system/desk.css',
+  'assets/desk-classes.mjs',
   'desk.webmanifest',
   'manifest.json',
   'icons/desk-icon-192.png',

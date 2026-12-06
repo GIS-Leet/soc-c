@@ -112,17 +112,17 @@ export function mountPrep(panel, ctx) {
   function render() {
     const p = plan({ table: ctx.table(), start: ctx.start(), len: ctx.len(), lessons: ctx.lessons(), classes: ctx.classes(), files: files || [] });
     last = p;
-    if (!p) { body.innerHTML = '<div class="pp-muted">시간표에 수업이 없습니다. 아래 주간 시간표 칸에 「103 통사2C」처럼 교실 번호와 과목을 넣으면 여기서 다음 수업을 준비합니다.</div>'; return; }
+    if (!p) { body.innerHTML = '<div class="pp-muted">교시 시간표에 수업이 없습니다. 「학교 업무」의 교시 시간표 칸에 「103 통사2C」처럼 교실 번호와 과목을 넣으면 여기서 다음 수업을 준비합니다.</div>'; return; }
     const WD = ['일', '월', '화', '수', '목', '금', '토'];
     const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
     const when = p.isNow ? '지금 수업' : !p.shifted ? '다음 수업' : (p.date.toDateString() === tomorrow.toDateString() ? `내일 (${WD[p.date.getDay()]})` : `${WD[p.date.getDay()]}요일`);
     const hm = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
-    let html = `<div class="pp-when">${when}</div><div class="pp-slot">${p.slot.period}교시 ${hm(p.slot.start)} · ${esc(p.slot.subject)}</div>`;
+    let html = `<div class="pp-when">${when}</div><div class="pp-slot">${p.slot.period}교시 ${hm(p.slot.start)} ${esc(p.slot.subject)}</div>`;
     if (!p.classId) html += `<div class="pp-muted">「${esc(p.room)}」에 맞는 반을 진도표에서 찾지 못했습니다. 교실이 세 자리(예: 103 → 3반)이고 진도표 반 이름에 같은 숫자가 있어야 이어집니다.</div>`;
     else if (!p.lesson) html += `<div class="pp-lesson"><span class="no">${esc(p.className)}</span><span>진도를 모두 마쳤습니다.</span></div>`;
     else {
-      html += `<div class="pp-lesson"><span class="no">${esc(p.className)} · ${p.lesson.no}차시</span><span>${esc(p.lesson.title || '')}${p.lesson.unit ? ` <span class="unit">${esc(p.lesson.unit)}</span>` : ''}</span>` +
-        `<button class="btn-sub" data-done="${esc(p.classId)}" title="이 반 진도를 한 차시 넘깁니다 (${p.done} → ${p.done + 1})">수업 끝 · 진도 +1</button></div>`;
+      html += `<div class="pp-lesson"><span class="no">${esc(p.className)} ${p.lesson.no}차시</span><span>${esc(p.lesson.title || '')}${p.lesson.unit ? ` <span class="unit">${esc(p.lesson.unit)}</span>` : ''}</span>` +
+        `<button class="btn-sub" data-done="${esc(p.classId)}" title="이 반 진도를 한 차시 넘깁니다 (${p.done} → ${p.done + 1})">수업 끝, 진도 +1</button></div>`;
       if (files === null) html += `<div class="pp-muted">${ctx.hasGithub?.() === false ? '자료 탭에서 비공개 자료함을 연결하면 이 차시에 맞는 자료를 추천합니다.' : '자료를 찾는 중…'}</div>`;
       else if (!p.files.length) html += '<div class="pp-muted">이 차시 이름과 맞는 자료가 자료함에 없습니다.</div>';
       else html += p.files.map(f => {

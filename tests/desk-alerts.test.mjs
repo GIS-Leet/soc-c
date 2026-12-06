@@ -46,3 +46,14 @@ test('learnedWords·wordAt: 오늘까지의 날만, 가나 기간 제외, 15분�
   assert.equal(wordAt(w, 0), wordAt(w, 899_999)); assert.notEqual(wordAt(w, 0), wordAt(w, 900_000));
   assert.equal(wordAt([], 0), null);
 });
+
+test('학원 반 수업은 10분 전에 울리고, 수업 알림을 끄면 울리지 않는다', () => {
+  const now = new Date(2026, 11, 8, 9, 0);   // 화요일
+  const sessions = [{ id: 'a:x', start: 18 * 60, name: '고1 통사 A', place: '본관 301' }, { id: 'bad', start: NaN, name: 'x' }];
+  const on = alertPlan({ sessions, prefs: { cls: true }, now });
+  assert.equal(on.length, 1);
+  assert.equal(on[0].id, 'lesson-2026-12-08-a:x');
+  assert.equal(new Date(on[0].fire).getHours() * 60 + new Date(on[0].fire).getMinutes(), 17 * 60 + 50);
+  assert.equal(on[0].body, '18:00 고1 통사 A (본관 301)');
+  assert.equal(alertPlan({ sessions, prefs: { event: true }, now }).length, 0);
+});

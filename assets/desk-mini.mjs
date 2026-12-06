@@ -33,8 +33,10 @@ body.mini { overflow: auto; }
 body.mini #deskViews, body.mini .desk-bg, body.mini .geo-logo b, body.mini .desk-side label, body.mini #signOutBtn, body.mini .p-today .quick-add { display: none !important; }
 body.mini .desk { padding: 10px 10px 14px; }
 body.mini .dash { grid-template-columns: minmax(0, 1fr); gap: 10px; overflow: visible; }
-body.mini .dash > .panel { display: none; }
-body.mini .dash > .p-mini, body.mini .dash > .p-today, body.mini .dash > .p-todo { display: block; grid-column: 1; grid-row: auto; }
+body.mini .dash .panel { display: none; }
+body.mini .dash .p-mini, body.mini .dash .p-today, body.mini .dash .p-todo { display: block; margin-top: 0; }
+body.mini .td-cols { display: block; margin-top: 14px; }
+body.mini .dash .p-todo { margin-top: 22px; }
 body.mini .dash .panel { padding: 14px 16px; }
 .p-mini { display: none; }
 .p-mini .mn-when { font-size: 12px; font-weight: 700; color: var(--st-accent-ink); }
