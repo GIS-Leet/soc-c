@@ -90,11 +90,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .globe-stage::after {
   content: ''; position: absolute; inset: 0;
   background:
-    /* 태그라인 자리(좌측 중단)만 국소적으로 걷어낸다. 사실적인 지구는 바다가
-       어두워 그 위의 검정 글자가 묻히기 때문. 자전으로 심해가 와도 4.5:1이
-       유지되도록 중심 불투명도를 0.92로 잡았다(최악의 심해 기준 5.1:1). */
-    radial-gradient(22% 15% at 3.5% 62%, rgba(var(--scrim),0.92) 0%, rgba(var(--scrim),0.72) 45%,
-                                         rgba(var(--scrim),0) 100%),
+    /* 예전 문구 자리의 둥근 가림막은 걷었다(2026-12-27) — 문구가 없는데 지구 위에 회색 얼룩으로 남아 있었다 */
     linear-gradient(to top, rgba(var(--scrim),0.94) 0%, rgba(var(--scrim),0.58) 13%, rgba(var(--scrim),0) 30%),
     linear-gradient(100deg, rgba(var(--scrim),0) 26%, rgba(var(--scrim),0.72) 54%, rgba(var(--scrim),0.94) 74%);
 }
@@ -114,6 +110,24 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
                                         rgba(var(--scrim),0.86) 41%, rgba(var(--scrim),0.96) 60%);
   }
 }
+
+/* ══════════ 한 해의 끝 — 두 지구 (2026-12-27) ══════════
+   올해의 지구에 다음 해의 지구가 다가온다. 그림과 자리 계산은 design-system/year-end.js.
+   첫 화면에는 이 장면만 둔다 — 바로가기 목록은 숨기고(위 메뉴와 전체 메뉴는 그대로), 되살리려면 아래 .home-dir 한 줄을 지운다 */
+#yearEnd { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1400ms ease; }
+#yearEnd.is-on { opacity: 1; }
+.ye-marks { position: absolute; inset: 0; opacity: 0; transition: opacity 1600ms cubic-bezier(0.16, 1, 0.3, 1); }
+.ye-marks.is-set { opacity: 1; }
+.ye-marks > * { position: absolute; left: 0; top: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ye-year { font-size: clamp(12px, 0.95vw, 14px); font-weight: 600; line-height: 1; letter-spacing: 0.01em; color: rgba(255, 255, 255, 0.62); }
+#yeNote { display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 0.8vw, 12px); }
+#yeWord { font-size: clamp(30px, 3.5vw, 56px); font-weight: 600; line-height: 1; letter-spacing: -0.022em; color: #fff; }
+#yeWord i { font-style: normal; opacity: 0.36; transition: opacity 1200ms cubic-bezier(0.16, 1, 0.3, 1); }
+#yeWord i.on { opacity: 1; }
+.ye-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* 글자를 낱자로 쪼갠 낱말을 화면 낭독기에는 한 낱말로 읽어 준다 */
+#yeLeft { font-size: clamp(12px, 0.95vw, 14px); font-weight: 500; line-height: 1; letter-spacing: 0.01em; color: rgba(255, 255, 255, 0.62); }
+.home-dir { display: none; }
+.globe-stage[hidden] { display: none; }
 
 /* ══════════ 페이지 골격 ══════════ */
 .page { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
@@ -266,8 +280,8 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 @media (prefers-reduced-motion: reduce) {
   /* 알약이 튀어나오는 대신 조용히 나타나기만 한다 */
   .lg::before { transition: opacity 140ms linear; transform: none !important; }
-  .fd, .fu, .headline .line span, .globe canvas { animation: none !important; opacity: 1 !important; }
-  .globe canvas { transform: translate(-50%, -50%) !important; }
+  .fd, .fu, .headline .line span, .globe-stage canvas { animation: none !important; opacity: 1 !important; }
+  .globe-stage canvas { transform: translateX(-50%) !important; }   /* 지구 자리는 왼쪽 기준만 가운데로 — 세로까지 밀면 위로 반쯤 잘린다 */
   .menu { transition-duration: 1ms; }
 }
 /* ── 모든 페이지 바로가기 — 지구 오른쪽 빈자리에. 목록은 scripts/site-map.mjs(전체 메뉴와 같음) ── */
@@ -306,7 +320,20 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 <body>
 
 <!-- ══════════ 배경 — 자전하는 지구 ══════════ -->
-<div class="globe" aria-hidden="true"><div class="globe-stage"><canvas id="globe"></canvas></div></div>
+<!-- 끝나는 때는 data-end 한 곳 — 바꾸면 두 지구 사이의 틈과 남은 시간이 그 날짜를 따른다 -->
+<div class="globe">
+  <canvas id="yearEnd" data-end="2027-01-01T00:00:00+09:00" aria-hidden="true"></canvas>
+  <div class="ye-marks">
+    <span class="ye-year" id="yeA" aria-hidden="true">2026</span>
+    <span class="ye-year" id="yeB" aria-hidden="true">2027</span>
+    <div id="yeNote">
+      <b id="yeWord" aria-hidden="true"><i>G</i><i>o</i><i>o</i><i>d</i><i>b</i><i>y</i><i>e</i></b>
+      <span class="ye-sr">Goodbye</span>
+      <span id="yeLeft" role="timer"></span>
+    </div>
+  </div>
+  <div class="globe-stage" hidden aria-hidden="true"><canvas id="globe"></canvas></div>
+</div>
 
 <div class="geo-page">
 
@@ -515,7 +542,15 @@ const DDAY = { label: '중간고사', date: '2026-10-01' };
   })();
 })();
 </script>
-<script src="design-system/globe.js?v=803d1e34" defer></script>
+<script>
+/* WebGL을 못 쓰는 기기에서는 예전처럼 도는 지구 하나로 대신한다 */
+document.addEventListener('yearend:fallback', function(){
+  document.querySelector('.globe-stage').hidden = false;
+  document.querySelector('.ye-marks').hidden = true;
+  var s = document.createElement('script'); s.src = 'design-system/globe.js'; document.body.appendChild(s);
+}, { once: true });
+</script>
+<script src="design-system/year-end.js?v=41ee3f1e" defer></script>
 <!-- 기간제 홍보 영상 — Desk 「홈페이지 홍보 영상」에서 켠 기간에만 팝업(소리) 또는 지구 대신 배경(무음) -->
 <script type="module">import { mountHero } from './assets/site-hero.mjs?v=a06001e7'; mountHero();</script>
 </body>
