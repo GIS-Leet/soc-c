@@ -1,4 +1,4 @@
-// Desk 웹 알림 — 학교 수업 2분 전(무음)·학원 수업 10분 전·일정 10분 전·아침 7시 오늘 일정·일요일 20시 주간 공부. Desk 앱 ClassAlarm·EventAlarm·WeeklyReport 와 같은 시각.
+// Desk 웹 알림 — 학원 수업 10분 전 · 시각 있는 일정 10분 전 · 아침 7시 오늘 일정. (학교 교시 · 주간 공부 계산은 앱과 맞추려고 남겨 두었고, 화면에서는 켜는 칸이 없다.)
 // 브라우저 알림이라 Desk 탭(또는 미니 창)이 열려 있을 때만 울린다. 켜고 끄기는 기기마다(localStorage).
 
 const pad = n => String(n).padStart(2, '0');
@@ -72,11 +72,10 @@ export function mountAlerts(host, ctx) {
   wrap.innerHTML = `<button class="tbtn al-btn" type="button" aria-label="알림 설정" title="알림">${BELL}</button>
     <div class="panel al-pop" hidden role="dialog" aria-label="알림 설정">
       <h4>알림 <small style="font-weight:500;color:var(--st-label-3)">이 기기</small></h4>
-      <label><input type="checkbox" data-k="cls"><span>수업 <small>학교 교시 2분 전(소리 없음), 학원 반 10분 전</small></span></label>
+      <label><input type="checkbox" data-k="cls"><span>수업 <small>시작 10분 전</small></span></label>
       <label><input type="checkbox" data-k="event"><span>일정 <small>시각 있는 일정 10분 전, 아침 7시에 오늘 일정</small></span></label>
-      <label><input type="checkbox" data-k="weekly"><span>주간 공부 리포트 <small>일요일 저녁 8시</small></span></label>
       <div class="al-state"></div>
-      <div class="al-acts"><button class="btn-sub" data-a="test">시험 알림</button><button class="btn-sub" data-a="mini" title="작은 창 — 위젯처럼 띄워 두기">미니 창 열기</button></div>
+      <div class="al-acts"><button class="btn-sub" data-a="test">시험 알림</button></div>
     </div>`;
   host.insertBefore(wrap, host.firstChild);
   const btn = wrap.querySelector('.al-btn'), pop = wrap.querySelector('.al-pop'), state = wrap.querySelector('.al-state');
@@ -89,7 +88,7 @@ export function mountAlerts(host, ctx) {
     state.classList.toggle('bad', perm === 'denied' || perm === 'unsupported');
     state.textContent = perm === 'unsupported' ? '이 브라우저는 알림을 지원하지 않습니다.'
       : perm === 'denied' ? '브라우저가 알림을 막았습니다. 주소창 왼쪽 자물쇠 → 알림 → 허용으로 바꾼 뒤 다시 켜세요.'
-      : perm === 'granted' ? '교무수첩 탭이나 미니 창이 열려 있을 때 울립니다. 창을 모두 닫으면 울리지 않습니다.'
+      : perm === 'granted' ? '교무수첩 탭이 열려 있을 때 울립니다. 창을 모두 닫으면 울리지 않습니다.'
       : '켜면 브라우저가 알림 허용을 물어봅니다.';
   }
   function notify(it) {
@@ -124,7 +123,6 @@ export function mountAlerts(host, ctx) {
   });
   pop.addEventListener('click', async e => {
     const a = e.target.closest('button')?.dataset.a; if (!a) return;
-    if (a === 'mini') { window.open('desk.html#mini', 'desk-mini', 'popup,width=380,height=760'); pop.hidden = true; return; }
     if (a === 'test') {
       if (!supported) return;
       if (Notification.permission === 'default') { try { await Notification.requestPermission(); } catch {} }

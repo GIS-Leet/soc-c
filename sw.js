@@ -1,7 +1,7 @@
 /* Desk 앱 셸 오프라인 캐시.
    같은 출처의 셸 파일과 CDN 정적 자원만 다루고, 나머지(Firebase 등)는 건드리지 않는다. */
 const CACHE_PREFIX = 'desk-shell-';
-const CACHE = CACHE_PREFIX + 'v12';  // v12: 겉모습 3판(흰 본문 한 장, 지금 수업 판과 시간 띠, 2026-12-06)
+const CACHE = CACHE_PREFIX + 'v13';  // v13: 겉모습 4판 — 학원 강사용 여섯 화면(2026-12-28)
 const SHELL = [
   'desk.html',
   'assets/preview.mjs',
@@ -13,6 +13,8 @@ const SHELL = [
   'design-system/geo.js',
   'design-system/desk.css',
   'assets/desk-classes.mjs',
+  'assets/desk-week.mjs',
+  'assets/desk-alerts.mjs',
   'desk.webmanifest',
   'manifest.json',
   'icons/desk-icon-192.png',

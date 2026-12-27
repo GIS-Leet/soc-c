@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { splitTime, alertPlan, dueAlerts, WINDOW } from '../assets/desk-alerts.mjs';
-import { classNow, learnedWords, wordAt } from '../assets/desk-mini.mjs';
 
 const START = { 1: 500, 2: 560, 3: 620 };
 test('splitTime: 24시간·오전/오후 표기, 시각 없으면 null', () => {
@@ -28,23 +27,6 @@ test('dueAlerts: 시각이 지났고 3분 안, 아직 안 울린 것만', () => 
   const now = 1_000_000_000;
   const items = [{ id: 'a', fire: now - 1000 }, { id: 'b', fire: now - WINDOW - 1 }, { id: 'c', fire: now + 1000 }, { id: 'd', fire: now - 5 }];
   assert.deepEqual(dueAlerts(items, { d: 1 }, now).map(i => i.id), ['a']);
-});
-
-test('classNow: 수업 중·다음 수업·끝·주말', () => {
-  const table = { thu: { 1: '101', 3: '103' } };
-  assert.deepEqual(classNow({ table, start: START, now: new Date(2026, 9, 1, 8, 30) }), { kind: 'now', p: 1, s: 500, subj: '101', left: 40 });
-  assert.equal(classNow({ table, start: START, now: new Date(2026, 9, 1, 9, 30) }).left, 50);
-  assert.equal(classNow({ table, start: START, now: new Date(2026, 9, 1, 15, 0) }).kind, 'done');
-  assert.equal(classNow({ table, start: START, now: new Date(2026, 9, 3, 9, 0) }).kind, 'none');
-});
-
-test('learnedWords·wordAt: 오늘까지의 날만, 가나 기간 제외, 15분마다 같은 단어', () => {
-  const deck = { start: '2026-10-01', days: [{ type: 'kana', rows: ['あいう'] }, { v: [['がっこう', 'gakkou', '학교']], w: [['せんせい', '선생님']] }, { w: [['あした', '내일']] }] };
-  assert.deepEqual(learnedWords(deck, new Date(2026, 9, 2, 10)), [['がっこう', '학교'], ['せんせい', '선생님']]);
-  assert.equal(learnedWords(deck, new Date(2026, 9, 9)).length, 3);
-  const w = [['a', '1'], ['b', '2']];
-  assert.equal(wordAt(w, 0), wordAt(w, 899_999)); assert.notEqual(wordAt(w, 0), wordAt(w, 900_000));
-  assert.equal(wordAt([], 0), null);
 });
 
 test('학원 반 수업은 10분 전에 울리고, 수업 알림을 끄면 울리지 않는다', () => {
